@@ -1,0 +1,90 @@
+% Section 1 - a inclure dans rapport.tex avec \input{section1}
+% Packages utilises : listings, booktabs (memes que le rapport du TD1)
+\section{Implémentation de trois méthodes de \emph{Frequent Itemset Generation}}
+
+\subsection{Question 1 : la fonction \texttt{frequent\_itemsets}}
+
+Notre implémentation est dans \texttt{apriori.py} et n'utilise que la bibliothèque standard (\texttt{math}, \texttt{itertools}) :
+\begin{lstlisting}[language=Python]
+frequent_itemsets(transactions, minsup, method, verbose=False, stats=None)
+#   method  : "bruteforce", "fk1_f1" ou "fk1_fk1"
+#   retour  : {frozenset(itemset): support (nombre de transactions)}
+\end{lstlisting}
+Un itemset est fréquent si son support relatif est $\geq$ \texttt{minsup}. On convertit \texttt{minsup} en un seuil entier $\lceil \texttt{minsup} \times N \rceil$ ; un petit $\varepsilon$ évite l'erreur d'arrondi $0.6 \times 5 = 3.0000000000000004$, qui exclurait à tort les itemsets de support 3. Le paramètre optionnel \texttt{stats} sert aux tableaux ci-dessous : il reçoit, pour chaque $k$, le nombre de candidats générés, élagués (N) et comptés.
+
+L'algorithme suit les sections 6.2.2 et 6.2.3 du livre. À l'itération $k = 1$, chaque item est un candidat et son support est compté. Pour $k \geq 2$, tant que $F_{k-1}$ n'est pas vide :
+\begin{enumerate}
+  \item \textbf{Génération} des candidats de taille $k$ selon la méthode :
+  \begin{itemize}
+    \item \emph{Brute-force} : toutes les combinaisons de $k$ items parmi \emph{tous} les items. Elles sont produites à la volée (\texttt{itertools.combinations}) et jamais stockées toutes en mémoire : $\binom{100}{5} \approx 75$ millions de frozensets ne tiendraient pas en RAM.
+    \item $F_{k-1} \times F_1$ : chaque itemset de $F_{k-1}$ est étendu par chaque item fréquent qu'il ne contient pas ; un ensemble Python élimine les doublons. Nous n'imposons pas que l'item ajouté soit plus grand que le dernier item de l'itemset, car c'est la seule façon d'obtenir les candidats de l'énoncé (par exemple \texttt{Beer,Bread,Diapers N}, obtenu en ajoutant \texttt{Bread} à \texttt{Beer,Diapers}).
+    \item $F_{k-1} \times F_{k-1}$ : les itemsets de $F_{k-1}$ (items triés) sont regroupés selon leurs $k-2$ premiers items ; on fusionne chaque paire d'un même groupe.
+  \end{itemize}
+  \item \textbf{Élagage} (principe Apriori) : si un sous-ensemble de taille $k-1$ du candidat n'est pas dans $F_{k-1}$, le candidat est infréquent sans qu'on compte son support (statut \textbf{N}).
+  \item \textbf{Comptage} naïf du support des candidats restants : pour chaque candidat, on parcourt les transactions et on teste l'inclusion (\texttt{c <= t} sur des \texttt{frozenset}). Statut \textbf{F} si le support atteint le seuil, \textbf{I} sinon.
+\end{enumerate}
+Avec \texttt{verbose=True}, chaque niveau est affiché : d'abord les candidats élagués (N), puis les candidats comptés, chaque groupe trié par ordre lexicographique, comme dans l'énoncé.
+
+\subsection{Question 2 : vérification sur le jeu Bread, Milk\ldots}
+
+Le script \texttt{section1\_tests.py} exécute les trois méthodes avec \texttt{minsup=0.6} et \texttt{verbose=True}, capture l'affichage et le compare ligne par ligne au texte de l'énoncé (recopié dans le script, espaces ignorés) :
+\begin{lstlisting}
+--> Brute-force : identique a l'enonce (47 lignes)
+--> Fk-1 x F1 : identique a l'enonce (22 lignes)
+--> Fk-1 x Fk-1 : identique a l'enonce (19 lignes)
+\end{lstlisting}
+Les trois affichages sont identiques à ceux de l'énoncé, y compris l'ordre des lignes et les statuts F/I/N.
+
+\subsection{Question 3 : jeux de données (a) et (b)}
+
+Les trois méthodes renvoient exactement les mêmes itemsets fréquents (le script le vérifie par un \texttt{assert}). L'affichage verbose complet est produit par \texttt{section1\_tests.py}.
+
+\paragraph{Jeu (a), \texttt{minsup=0.3}} (10 transactions, seuil = 3) : 15 itemsets fréquents.
+\begin{lstlisting}
+{a} 5   {b} 7   {c} 5   {d} 9   {e} 6
+{a,b} 3   {a,d} 4   {a,e} 4   {b,c} 3   {b,d} 6   {b,e} 4   {c,d} 4   {d,e} 6
+{a,d,e} 4   {b,d,e} 4
+\end{lstlisting}
+
+\paragraph{Jeu (b), \texttt{minsup=0.5}} (6 transactions, seuil = 3) : 19 itemsets fréquents.
+\begin{lstlisting}
+{a} 4   {b} 6   {c} 4   {d} 4   {e} 5
+{a,b} 4   {a,d} 3   {a,e} 4   {b,c} 4   {b,d} 4   {b,e} 5   {c,e} 3   {d,e} 3
+{a,b,d} 3   {a,b,e} 4   {a,d,e} 3   {b,c,e} 3   {b,d,e} 3
+{a,b,d,e} 3
+\end{lstlisting}
+
+Le tableau~\ref{tab:candidats} donne, pour chaque niveau $k$, le nombre de candidats générés / élagués (N) / comptés.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c ccc c ccc}
+\toprule
+ & \multicolumn{3}{c}{Jeu (a)} & & \multicolumn{3}{c}{Jeu (b)} \\
+\cmidrule{2-4} \cmidrule{6-8}
+$k$ & Brute-force & $F_{k-1} \times F_1$ & $F_{k-1} \times F_{k-1}$ & & Brute-force & $F_{k-1} \times F_1$ & $F_{k-1} \times F_{k-1}$ \\
+\midrule
+1 & 5/0/5 & 5/0/5 & 5/0/5 & & 5/0/5 & 5/0/5 & 5/0/5 \\
+2 & 10/0/10 & 10/0/10 & 10/0/10 & & 10/0/10 & 10/0/10 & 10/0/10 \\
+3 & 10/5/5 & 10/5/5 & 6/1/5 & & 10/5/5 & 10/5/5 & 6/1/5 \\
+4 & 5/5/0 & 3/3/0 & -- & & 5/4/1 & 5/4/1 & 1/0/1 \\
+5 & -- & -- & -- & & 1/1/0 & 1/1/0 & -- \\
+\midrule
+Total générés & 30 & 28 & 21 & & 31 & 31 & 22 \\
+\bottomrule
+\end{tabular}
+\caption{Candidats générés / élagués (N) / comptés par niveau.}
+\label{tab:candidats}
+\end{table}
+
+\paragraph{Discussion.}
+\begin{itemize}
+  \item \textbf{Même résultat.} Les trois méthodes sont \emph{complètes} : tout itemset fréquent de taille $k$ est généré. Pour $F_{k-1} \times F_1$, c'est un itemset fréquent de taille $k-1$ auquel on ajoute un item fréquent. Pour $F_{k-1} \times F_{k-1}$, c'est la fusion de ses deux sous-ensembles obtenus en retirant l'un ou l'autre de ses deux derniers items : ils sont fréquents et ont le même préfixe de $k-2$ items.
+  \item \textbf{Même nombre de candidats comptés.} Après élagage, il ne reste que les candidats dont tous les sous-ensembles de taille $k-1$ sont fréquents, quelle que soit la méthode : la colonne « comptés » est identique (5 au niveau 3, puis 0 ou 1). Le coût du comptage du support, qui parcourt les transactions, est donc le même. Les méthodes ne diffèrent que par le nombre de candidats générés puis éliminés par l'élagage.
+  \item \textbf{Brute-force} génère $\binom{n}{k}$ candidats à chaque niveau, sans tenir compte des données, et continue jusqu'au niveau $k_{\max} + 1$. Au niveau 2 de l'énoncé, 9 des 15 paires contiennent \texttt{Coke} ou \texttt{Eggs}, déjà connus comme infréquents ; au niveau 3, 19 des 20 triplets sont élagués.
+  \item $\boldsymbol{F_{k-1} \times F_1}$ ne part que d'itemsets fréquents, mais un même candidat est produit plusieurs fois (jusqu'à $k$ fois) et il reste beaucoup de N. Dans le jeu (b), les 5 items sont fréquents : $F_1$ contient tous les items et la méthode génère autant de candidats que Brute-force aux niveaux 4 et 5.
+  \item $\boldsymbol{F_{k-1} \times F_{k-1}}$ génère le moins de candidats (21 et 22 au lieu de 30 et 31) et presque aucun N. Dans le jeu (a), $\{a,d,e\}$ et $\{b,d,e\}$ n'ont pas le même préfixe : aucun candidat de taille 4 n'est généré et l'algorithme s'arrête sans parcourir le niveau 4. Dans le jeu (b), seul $\{a,b,d,e\}$ est généré au niveau 4 (fusion de $\{a,b,d\}$ et $\{a,b,e\}$) et il est fréquent.
+\end{itemize}
+Sur des jeux aussi petits, ces différences n'ont pas d'effet mesurable sur le temps ; la section~\ref{sec:benchmark} montre quand elles en ont un.

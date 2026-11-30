@@ -1,0 +1,54 @@
+% Section 2 - a inclure dans rapport.tex avec \input{section2}
+% Packages utilises : graphicx, float, listings (memes que le rapport du TD1)
+\section{Comparaison des implémentations de Section 1}
+\label{sec:benchmark}
+
+\subsection{Question 1 : générateur synthétique de transactions}
+
+% TODO (Huy) : relire / completer, le generateur est ta partie
+Le générateur est dans \texttt{generator.py} :
+\begin{lstlisting}[language=Python]
+generate_transactions(n_transactions, n_items, width=(5, 20), seed=None, skew=0.0)
+\end{lstlisting}
+Les items s'appellent \texttt{p0}, \texttt{p1}, \ldots ; chaque transaction contient un nombre d'items distincts tiré uniformément dans l'intervalle \texttt{width}. La graine \texttt{seed} rend les jeux reproductibles.
+
+Le paramètre optionnel \texttt{skew} règle la popularité des items : l'item $p_i$ a un poids $1/(i+1)^{\texttt{skew}}$ (loi de type Zipf), et les items d'une transaction sont tirés sans remise selon ces poids. Avec \texttt{skew=0} (défaut), le tirage est uniforme. Nous avons ajouté ce paramètre parce qu'avec un tirage uniforme, tous les items ont le même support espéré, et toutes les paires aussi. $F_{k-1}$ contient alors soit presque tous les itemsets de taille $k-1$, soit presque aucun : $F_{k-1} \times F_{k-1}$ génère autant de candidats que Brute-force, ou bien l'algorithme s'arrête. Avec \texttt{skew > 0}, comme dans un vrai panier de supermarché, quelques items sont très fréquents et la plupart sont rares : c'est le cas où les méthodes se distinguent.
+
+\subsection{Question 2 : benchmark des trois méthodes}
+
+Le script \texttt{section2\_benchmark.py} produit les figures \texttt{figures/s2\_*.png}. Pour chaque figure, tous les paramètres du générateur et \texttt{minsup} sont fixés sauf un. Chaque point est la moyenne, mesurée avec \texttt{time.time()}, de 10 exécutions sur 10 jeux de données différents (graines 0 à 9) ; les trois méthodes tournent sur les mêmes jeux. Avant de lancer Brute-force, le script calcule le nombre de combinaisons $\sum_{k=2}^{k_{\max}+1} \binom{n}{k}$ qu'il devra énumérer et s'arrête au-delà de 2 millions. Un premier essai avec \texttt{skew=1} et \texttt{minsup=0.3} donnait des itemsets fréquents de taille 4, donc $\binom{100}{5} \approx 75$ millions de candidats au niveau 5, ce qui saturait la mémoire.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{s2_methodes_equivalentes.png}
+    \caption{20 items, \texttt{width=(5,12)}, uniforme, \texttt{minsup=0.25}}
+    \label{fig:s2-equiv}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{s2_bruteforce_lent.png}
+    \caption{100 items, \texttt{width=(5,15)}, \texttt{skew=0.5}, \texttt{minsup=0.1}}
+    \label{fig:s2-bf}
+  \end{subfigure}
+  \caption{Temps d'exécution en fonction du nombre de transactions.}
+\end{figure}
+
+\paragraph{Figure~\ref{fig:s2-equiv} : le choix de la méthode n'a pas d'influence.}
+Avec 20 items et des transactions de 5 à 12 items, chaque item a un support espéré d'environ $8.5/20 \approx 0.42 > 0.25$ : les 20 items sont fréquents. Une paire a un support espéré d'environ $\frac{8.5 \times 7.5}{20 \times 19} \approx 0.17 < 0.25$ : aucune paire n'est fréquente. Comme $F_1$ contient tous les items, les trois méthodes génèrent exactement les mêmes $\binom{20}{2} = 190$ candidats au niveau 2, aucun n'est élagué, tous sont comptés, puis l'algorithme s'arrête. Presque tout le temps est passé dans le comptage du support, qui est le même pour les trois méthodes et proportionnel au nombre de transactions : les trois courbes se superposent et croissent linéairement.
+
+\paragraph{Figure~\ref{fig:s2-bf} : Brute-force est beaucoup plus lent.}
+Avec 100 items et \texttt{skew=0.5}, seuls 28 à 33 items (selon la graine) dépassent \texttt{minsup=0.1}. Parmi les $\binom{30}{2} \approx 435$ paires de ces items, qui sont toutes comptées, seules 2 à 6 sont fréquentes, et aucun triplet n'est fréquent. Brute-force énumère quand même toutes les paires et tous les triplets parmi les 100 items, soit $\binom{100}{2} + \binom{100}{3} = 166\,650$ combinaisons, et vérifie pour chacune ses sous-ensembles avant de l'élaguer. $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ne partent que des items et paires fréquents. Elles génèrent donc environ 435 paires et quelques triplets seulement. Le nombre de candidats \emph{comptés} est le même pour les trois méthodes (voir Section 1). L'écart entre Brute-force et les deux autres méthodes, environ 0.13 à 0.15~s, ne dépend presque pas du nombre de transactions : c'est le coût de l'énumération, qui ne dépend que du nombre d'items. Les trois courbes ont la même pente, celle du comptage.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{s2_nombre_items.png}
+  \caption{1000 transactions, \texttt{width=(5,15)}, \texttt{skew=0.5}, \texttt{minsup=0.1} : temps en fonction du nombre d'items.}
+  \label{fig:s2-items}
+\end{figure}
+
+\paragraph{Figure~\ref{fig:s2-items} : effet du nombre d'items.}
+Pour confirmer cette interprétation, on fixe le nombre de transactions et on fait varier le nombre d'items de 80 à 130. Le temps de Brute-force augmente avec $\binom{n}{3}$ ($\binom{80}{3} = 82\,160$, $\binom{130}{3} = 357\,760$), alors que celui des deux autres méthodes \emph{diminue}. Avec plus d'items, chaque item est plus rare : il y a moins d'items et de paires fréquents, donc moins de candidats à compter (de 630 à 276 paires comptées en moyenne).
+
+\paragraph{Conclusion.}
+Les trois méthodes comptent les mêmes candidats ; elles ne diffèrent que par le travail de génération et d'élagage. Ce travail est négligeable quand il y a peu d'items ou quand presque tous les items sont fréquents (figure~\ref{fig:s2-equiv}). Il domine quand il y a beaucoup d'items dont peu sont fréquents (figures~\ref{fig:s2-bf} et~\ref{fig:s2-items}), ce qui est le cas des vrais paniers d'achat. Dans nos mesures, $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ont des temps très proches : comme les itemsets fréquents s'arrêtent à la taille 2, la différence de génération ne porte que sur le niveau 3, qui coûte peu. Sur les jeux (a) et (b) de la Section 1, $F_{k-1} \times F_{k-1}$ génère moins de candidats que $F_{k-1} \times F_1$ (21 contre 28, 22 contre 31). C'est donc cette méthode que nous utilisons en Section 3.
