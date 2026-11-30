@@ -2,77 +2,86 @@
 
 NGUYEN Dinh Huy, NGUYEN Vinh Tri
 
-Đề bài: [`td-assocrules.pdf`](td-assocrules.pdf)
+Énoncé : [`td-assocrules.pdf`](td-assocrules.pdf)
 
-> README này dùng để phân công nội bộ. Trước khi nộp sẽ thay bằng README tiếng Pháp
-> (hướng dẫn cài đặt + chạy), giống `TD1/README.md`.
+## Vue d'ensemble du sujet
 
-## Tổng quan đề
-
-| Phần | Nội dung | Phụ thuộc |
+| Partie | Contenu | Dépend de |
 |---|---|---|
-| S1 | Hàm *Frequent Itemset Generation* với 3 cách sinh ứng viên (Brute-force, F(k-1)×F1, F(k-1)×F(k-1)), `verbose` đánh dấu F/I/N; test Bread/Milk + dataset (a), (b) | — |
-| S2.1 | Bộ sinh transaction giả lập | — |
-| S2.2 | Benchmark 3 cách, ≥ 2 hình | S1, S2.1 |
-| S3.1–3.2 | MLxtend `apriori` + Spark MLlib `FPGrowth` trên Bread/Milk | — |
+| S1 | Fonction *Frequent Itemset Generation* avec 3 méthodes de génération des candidats (Brute-force, F(k-1)×F1, F(k-1)×F(k-1)), `verbose` avec les statuts F/I/N ; tests sur Bread/Milk et sur les jeux (a), (b) | — |
+| S2.1 | Générateur synthétique de transactions | — |
+| S2.2 | Benchmark des 3 méthodes, au moins 2 figures | S1, S2.1 |
+| S3.1–3.2 | MLxtend `apriori` et Spark MLlib `FPGrowth` sur Bread/Milk | — |
 | S3.3 | Benchmark F(k-1)×F(k-1) vs MLxtend vs Spark | S1, S2.1, S3.1–3.2 |
 
-## Interface chung (đã chốt)
+## Interface commune
 
 ```python
 # apriori.py
-def frequent_itemsets(transactions, minsup, method, verbose=False) -> dict[frozenset, int]
+def frequent_itemsets(transactions, minsup, method, verbose=False, stats=None) -> dict[frozenset, int]
 #   method ∈ {"bruteforce", "fk1_f1", "fk1_fk1"}
-#   trả về {itemset (frozenset): support count}
+#   retourne {itemset (frozenset): support (nombre de transactions)}
+#   stats (optionnel, dict) : rempli avec le nombre de candidats generes / elagues / comptes par niveau
 
 # generator.py
-def generate_transactions(n_transactions, n_items, width=(5, 20), seed=None) -> list[list[str]]
-#   item tên "p0", "p1", ...; mỗi transaction có từ width[0] đến width[1] item khác nhau
+def generate_transactions(n_transactions, n_items, width=(5, 20), seed=None, skew=0.0) -> list[list[str]]
+#   items "p0", "p1", ... ; chaque transaction contient entre width[0] et width[1] items distincts
+#   skew = 0 : tirage uniforme ; skew > 0 : popularite des items de type Zipf
 ```
 
-## Phân công
+## Exécution
 
-### Người A — NGUYEN Vinh Tri: thuật toán (S1 + S2.2)
+Depuis le dossier `TD2/` :
 
-- [x] `apriori.py`: 3 cách sinh ứng viên, tỉa theo nguyên lý Apriori, đếm support, in verbose
-- [x] `section1_tests.py`: so output với đề (Bread/Milk) → **3 cách đều giống hệt đề**; chạy dataset (a) và (b)
-- [x] `section2_benchmark.py`: 3 hình `figures/s2_*.png` (~1 phút)
-- [x] Phần S1 + S2 trong báo cáo (`rapport/section1.tex`, `rapport/section2.tex`, đã thử biên dịch với preamble TD1)
+| Commande | Contenu |
+|---|---|
+| `python3 section1_tests.py` | Section 1 : comparaison avec l'affichage de l'énoncé (Bread/Milk), jeux (a) et (b) |
+| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~1 min) |
 
-### Người B — NGUYEN Dinh Huy: công cụ & thư viện (S2.1 + S3)
+## Répartition du travail
 
-- [ ] `generator.py` (S2.1) — **A đã viết tạm để chạy S2.2, B review + viết đoạn S2.1 trong `section2.tex` (có TODO)**.
-  Có thêm tham số tùy chọn `skew` (popularity kiểu Zipf, mặc định 0 = uniform): với dữ liệu uniform,
-  Brute-force không bao giờ chậm hơn rõ rệt nên không vẽ được hình "Brute-force chậm".
-- [ ] Môi trường: venv, `mlxtend`, `pyspark`, **Java** (máy Windows hiện chưa có Java → nên dùng WSL/Linux)
-- [ ] `section3_verif.py`: MLxtend + Spark trên Bread/Milk, so với kết quả mong đợi trong đề
-- [ ] `section3_benchmark.py`: hình `figures/s3_*.png`, tìm 1 kịch bản mình nhanh hơn Spark và 1 kịch bản ngược lại
-- [ ] Phần S3 trong báo cáo, khung `rapport/rapport.tex` (dùng lại mẫu TD1, `\input{section1}`…)
-- [ ] README tiếng Pháp, đóng gói `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
+### Personne A — NGUYEN Vinh Tri : algorithmes (S1 + S2.2)
 
-## Lưu ý kỹ thuật
+- [x] `apriori.py` : 3 méthodes de génération, élagage selon le principe Apriori, comptage du support, affichage verbose
+- [x] `section1_tests.py` : comparaison avec l'énoncé (Bread/Milk) → **les 3 méthodes reproduisent exactement l'énoncé** ; jeux (a) et (b)
+- [x] `section2_benchmark.py` : 3 figures `figures/s2_*.png`
+- [x] Parties S1 et S2 du compte rendu (`rapport/section1.tex`, `rapport/section2.tex`, compilation testée avec le préambule du TD1)
 
-- **F(k-1)×F1**: để ra đúng output của đề, ghép mỗi tập F(k-1) với **mọi** item phổ biến
-  chưa có trong tập (rồi bỏ trùng), không chỉ item lớn hơn item cuối.
-- **Thứ tự in verbose**: trong mỗi cấp, các dòng N in trước, rồi các dòng đã đếm;
-  mỗi nhóm sắp theo thứ tự từ điển.
-- **Brute-force và RAM**: C(n, k) tăng rất nhanh (C(100,5) ≈ 75 triệu). `apriori.py` sinh tổ hợp
-  lười nên RAM không bùng nữa, nhưng **thời gian** vẫn bùng → đừng chạy Brute-force với nhiều item
-  + minsup thấp/skew cao. `section2_benchmark.py` có chốt chặn (> 2 triệu tổ hợp thì dừng).
-- **S3.3**: dùng `frequent_itemsets(T, minsup, "fk1_fk1")`. Cấu hình `n_items=100, width=(5,15),
-  skew=0.5, minsup=0.1` chạy ~0,03–0,1 s với 1000–3000 transaction → nhiều khả năng nhanh hơn Spark;
-  để Spark thắng thì tăng số ứng viên (minsup thấp hơn, transaction dài hơn).
-- **Spark** mất ~1 s khởi động JVM → nhanh hơn code tự viết chỉ khi có nhiều ứng viên
-  (minsup thấp, nhiều item/transaction).
-- Code phải chạy được trên Unix; báo cáo PDF viết bằng LaTeX hoặc Markdown (cấm Word).
+### Personne B — NGUYEN Dinh Huy : outils et bibliothèques (S2.1 + S3)
 
-## Cấu trúc thư mục
+- [ ] `generator.py` (S2.1) — **écrit provisoirement par A pour lancer S2.2 ; B le relit et rédige le paragraphe S2.1 dans `section2.tex` (TODO)**.
+  Paramètre optionnel `skew` en plus (popularité de type Zipf, 0 par défaut = uniforme) : avec des données
+  uniformes, Brute-force n'est jamais nettement plus lent, donc impossible d'obtenir la figure « Brute-force lent ».
+- [ ] Environnement : venv, `mlxtend`, `pyspark`, **Java** (pas de Java sur la machine Windows actuelle → utiliser WSL/Linux)
+- [ ] `section3_verif.py` : MLxtend et Spark sur Bread/Milk, comparaison avec le résultat attendu de l'énoncé
+- [ ] `section3_benchmark.py` : figures `figures/s3_*.png`, trouver un scénario où notre implémentation bat Spark et un où c'est l'inverse
+- [ ] Partie S3 du compte rendu, squelette `rapport/rapport.tex` (reprendre le modèle du TD1, `\input{section1}`…)
+- [ ] `requirements.txt`, compléter le README (installation, Section 3), archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
+
+## Remarques techniques
+
+- **F(k-1)×F1** : pour obtenir l'affichage de l'énoncé, chaque itemset de F(k-1) est étendu par **tout**
+  item fréquent qu'il ne contient pas (puis suppression des doublons), pas seulement par les items plus
+  grands que son dernier item.
+- **Ordre de l'affichage verbose** : à chaque niveau, les lignes N d'abord, puis les candidats comptés ;
+  chaque groupe est trié par ordre lexicographique.
+- **Brute-force et mémoire** : C(n, k) croît très vite (C(100,5) ≈ 75 millions). `apriori.py` génère les
+  combinaisons à la volée, la mémoire n'explose donc plus, mais le **temps** si → éviter Brute-force avec
+  beaucoup d'items et un minsup bas / skew élevé. `section2_benchmark.py` s'arrête au-delà de 2 millions de combinaisons.
+- **S3.3** : utiliser `frequent_itemsets(T, minsup, "fk1_fk1")`. La configuration `n_items=100, width=(5,15),
+  skew=0.5, minsup=0.1` tourne en ~0,03–0,1 s pour 1000–3000 transactions → probablement plus rapide que Spark ;
+  pour que Spark gagne, augmenter le nombre de candidats (minsup plus bas, transactions plus longues).
+- **Spark** met ~1 s à démarrer la JVM → plus rapide que notre code seulement quand il y a beaucoup de
+  candidats (minsup bas, beaucoup d'items par transaction).
+- Le code doit fonctionner sous Unix ; le compte rendu PDF est produit avec LaTeX ou Markdown (Word interdit).
+
+## Arborescence
 
 ```
 TD2/
 ├── apriori.py              # A
 ├── section1_tests.py       # A
-├── generator.py            # B (A viết tạm)
+├── generator.py            # B (version provisoire de A)
 ├── section2_benchmark.py   # A
 ├── section3_verif.py       # B
 ├── section3_benchmark.py   # B
