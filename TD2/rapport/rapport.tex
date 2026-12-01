@@ -51,7 +51,7 @@ python3 -m venv ../venv-bigdata
 source ../venv-bigdata/bin/activate
 pip3 install -r requirements.txt
 \end{lstlisting}
-\texttt{requirements.txt} contient MLxtend, pandas (pour préparer les données de MLxtend), PySpark et Matplotlib (pour les figures). Spark a aussi besoin de Java : la commande \texttt{java -version} doit fonctionner. Nous avons utilisé Python 3.14 et OpenJDK 25.
+\texttt{requirements.txt} contient MLxtend, pandas (pour préparer les données de MLxtend), PySpark et Matplotlib (pour les figures). Spark a aussi besoin de Java : la commande \texttt{java -version} doit fonctionner (sous Ubuntu, \texttt{sudo apt install openjdk-25-jre-headless}, comme dans l'énoncé). Nous avons utilisé Python 3.14 et OpenJDK 25.
 
 \paragraph{Exécution.} Une fois le venv activé, chaque script se lance depuis le dossier du rendu avec \texttt{python3 <script>} :
 \begin{center}
@@ -61,7 +61,7 @@ pip3 install -r requirements.txt
   \midrule
   \texttt{section1\_tests.py} & Section 1 : Bread, Milk\ldots{} comparé à l'énoncé, jeux (a) et (b) \\
   \texttt{generator.py} & Section 2, Question 1 : exemple de 5 transactions \\
-  \texttt{section2\_benchmark.py} & Section 2, Question 2 (\texttt{figures/s2\_*.png}, environ 2 min 30) \\
+  \texttt{section2\_benchmark.py} & Section 2, Question 2 (\texttt{figures/s2\_*.png}, environ 1 min) \\
   \texttt{section3\_verif.py} & Section 3, Questions 1 et 2 : MLxtend et Spark sur Bread, Milk\ldots \\
   \texttt{section3\_benchmark.py} & Section 3, Question 3 (\texttt{figures/s3\_*.png}, environ 3 min 30) \\
   \bottomrule

@@ -39,7 +39,7 @@ source ../venv-bigdata/bin/activate
 pip3 install -r requirements.txt
 ```
 
-Spark a aussi besoin de Java (`java -version` doit fonctionner). Testé avec Python 3.14 et OpenJDK 25.
+Spark a aussi besoin de Java (`java -version` doit fonctionner ; sous Ubuntu : `sudo apt install openjdk-25-jre-headless`). Testé avec Python 3.14 et OpenJDK 25.
 
 ## Exécution
 
@@ -49,7 +49,7 @@ Depuis le dossier `TD2/`, venv activé :
 |---|---|
 | `python3 section1_tests.py` | Section 1 : comparaison avec l'affichage de l'énoncé (Bread/Milk), jeux (a) et (b) |
 | `python3 generator.py` | Section 2.1 : exemple de 5 transactions |
-| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~2 min 30) |
+| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~1 min) |
 | `python3 section3_verif.py` | Section 3.1–3.2 : MLxtend et Spark sur Bread/Milk, comparaison avec l'énoncé et notre implémentation |
 | `python3 section3_benchmark.py` | Section 3.3 : benchmark vs MLxtend et Spark (figures `figures/s3_*.png`, ~3 min 30) |
 
@@ -71,7 +71,7 @@ Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
   avec beaucoup d'items et un minsup au-dessus du support espéré d'un item (`n_items=1000, width=(5,15), minsup=0.015`).
 - [x] Environnement : venv `../venv-bigdata`, `mlxtend` 0.25.0, `pyspark` 4.3.0, **Java** (OpenJDK 25, sous Linux)
 - [x] `section3_verif.py` : MLxtend et Spark sur Bread/Milk → **mêmes 8 itemsets et mêmes supports que l'énoncé et que notre implémentation**
-- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=20, width=(5,12), minsup=0.25` (**à relancer sous Linux**, ancienne figure obtenue avec `skew`) ; Spark bat notre implémentation avec `n_items=30, width=(10,20), minsup=0.1`
+- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=20, width=(5,12), minsup=0.25` ; Spark bat notre implémentation avec `n_items=30, width=(10,20), minsup=0.1`
 - [x] Partie S3 du compte rendu (`rapport/section3.tex`), `rapport/rapport.tex` (modèle du TD1, `\input{section1}`…)
 - [x] `requirements.txt`, compléter le README (installation, Section 3)
 - [x] Archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
