@@ -29,14 +29,31 @@ def generate_transactions(n_transactions, n_items, width=(5, 20), seed=None, ske
 #   skew = 0 : tirage uniforme ; skew > 0 : popularite des items de type Zipf
 ```
 
+## Installation
+
+Comme dans l'énoncé, les bibliothèques sont installées dans un venv à côté du dossier `TD2/` :
+
+```
+python3 -m venv ../venv-bigdata
+source ../venv-bigdata/bin/activate
+pip3 install -r requirements.txt
+```
+
+Spark a aussi besoin de Java (`java -version` doit fonctionner). Testé avec Python 3.14 et OpenJDK 25.
+
 ## Exécution
 
-Depuis le dossier `TD2/` :
+Depuis le dossier `TD2/`, venv activé :
 
 | Commande | Contenu |
 |---|---|
 | `python3 section1_tests.py` | Section 1 : comparaison avec l'affichage de l'énoncé (Bread/Milk), jeux (a) et (b) |
-| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~1 min) |
+| `python3 generator.py` | Section 2.1 : exemple de 5 transactions |
+| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~20 s) |
+| `python3 section3_verif.py` | Section 3.1–3.2 : MLxtend et Spark sur Bread/Milk, comparaison avec l'énoncé et notre implémentation |
+| `python3 section3_benchmark.py` | Section 3.3 : benchmark vs MLxtend et Spark (figures `figures/s3_*.png`, ~3 min 30) |
+
+Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
 
 ## Répartition du travail
 
@@ -49,14 +66,15 @@ Depuis le dossier `TD2/` :
 
 ### Personne B — NGUYEN Dinh Huy : outils et bibliothèques (S2.1 + S3)
 
-- [ ] `generator.py` (S2.1) — **écrit provisoirement par A pour lancer S2.2 ; B le relit et rédige le paragraphe S2.1 dans `section2.tex` (TODO)**.
+- [x] `generator.py` (S2.1) — écrit provisoirement par A pour lancer S2.2 ; relu par B (pas de modification), paragraphe S2.1 rédigé dans `section2.tex`.
   Paramètre optionnel `skew` en plus (popularité de type Zipf, 0 par défaut = uniforme) : avec des données
   uniformes, Brute-force n'est jamais nettement plus lent, donc impossible d'obtenir la figure « Brute-force lent ».
-- [ ] Environnement : venv, `mlxtend`, `pyspark`, **Java** (pas de Java sur la machine Windows actuelle → utiliser WSL/Linux)
-- [ ] `section3_verif.py` : MLxtend et Spark sur Bread/Milk, comparaison avec le résultat attendu de l'énoncé
-- [ ] `section3_benchmark.py` : figures `figures/s3_*.png`, trouver un scénario où notre implémentation bat Spark et un où c'est l'inverse
-- [ ] Partie S3 du compte rendu, squelette `rapport/rapport.tex` (reprendre le modèle du TD1, `\input{section1}`…)
-- [ ] `requirements.txt`, compléter le README (installation, Section 3), archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
+- [x] Environnement : venv `../venv-bigdata`, `mlxtend` 0.25.0, `pyspark` 4.3.0, **Java** (OpenJDK 25, sous Linux)
+- [x] `section3_verif.py` : MLxtend et Spark sur Bread/Milk → **mêmes 8 itemsets et mêmes supports que l'énoncé et que notre implémentation**
+- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=100, width=(5,15), skew=0.5, minsup=0.1` ; Spark bat notre implémentation avec `n_items=30, width=(10,20), uniforme, minsup=0.1`
+- [x] Partie S3 du compte rendu (`rapport/section3.tex`), `rapport/rapport.tex` (modèle du TD1, `\input{section1}`…)
+- [x] `requirements.txt`, compléter le README (installation, Section 3)
+- [x] Archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
 
 ## Remarques techniques
 

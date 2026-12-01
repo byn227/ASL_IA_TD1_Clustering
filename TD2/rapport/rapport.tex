@@ -50,7 +50,7 @@ python3 -m venv ../venv-bigdata
 source ../venv-bigdata/bin/activate
 pip3 install -r requirements.txt
 \end{lstlisting}
-\texttt{requirements.txt} contient MLxtend, PySpark et Matplotlib (pour les figures). Spark a aussi besoin de Java : la commande \texttt{java -version} doit fonctionner. Nous avons utilisé Python 3.14 et OpenJDK 25.
+\texttt{requirements.txt} contient MLxtend, pandas (pour préparer les données de MLxtend), PySpark et Matplotlib (pour les figures). Spark a aussi besoin de Java : la commande \texttt{java -version} doit fonctionner. Nous avons utilisé Python 3.14 et OpenJDK 25.
 
 \paragraph{Exécution.} Une fois le venv activé, chaque script se lance depuis le dossier du rendu avec \texttt{python3 <script>} :
 \begin{center}
