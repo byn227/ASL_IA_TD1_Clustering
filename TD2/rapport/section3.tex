@@ -58,7 +58,7 @@ identique a MLxtend : True
 
 \subsection{Question 3 : benchmark contre MLxtend et Spark}
 
-Le script \texttt{section3\_benchmark.py} compare notre meilleure méthode, $F_{k-1} \times F_{k-1}$, avec MLxtend et Spark. Nous suivons les mêmes consignes qu'en Section~\ref{sec:benchmark} : seul le nombre de transactions varie (de 1000 à 3000), chaque point est la moyenne de 10 exécutions sur 10 jeux différents (graines 0 à 9), les trois implémentations tournent sur les mêmes transactions, et le temps est mesuré avec \texttt{time.time()}. Pour que la comparaison soit juste, nous mesurons à chaque fois le chemin complet, de la liste de transactions au résultat :
+Le script \texttt{section3\_benchmark.py} compare notre meilleure méthode, $F_{k-1} \times F_{k-1}$, avec MLxtend et Spark. Nous suivons les mêmes consignes qu'en Section~\ref{sec:benchmark} : seul le nombre de transactions varie (de 1000 à 3000), chaque point est la moyenne de 10 exécutions sur 10 jeux différents (graines 0 à 9 ; 10 et non 30 comme en Section~\ref{sec:benchmark}, car chaque exécution de Spark est plus longue), les trois implémentations tournent sur les mêmes transactions, et le temps est mesuré avec \texttt{time.time()}. Pour que la comparaison soit juste, nous mesurons à chaque fois le chemin complet, de la liste de transactions au résultat :
 \begin{itemize}
   \item notre implémentation : l'appel à \texttt{frequent\_itemsets} ;
   \item MLxtend : le passage au DataFrame one-hot (\texttt{TransactionEncoder}) puis \texttt{apriori} ;

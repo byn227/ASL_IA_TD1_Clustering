@@ -36,7 +36,7 @@ STYLE = {
 # Seul le nombre de transactions varie, le reste est fixe
 SCENARIOS = [
     dict(fichier="s3_mon_implem_plus_rapide.png",
-         n_items=20, width=(5, 12), minsup=0.25),
+         n_items=10, width=(4, 8), minsup=0.2),
     dict(fichier="s3_spark_plus_rapide.png",
          n_items=30, width=(10, 20), minsup=0.1),
 ]

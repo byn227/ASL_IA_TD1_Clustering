@@ -9,16 +9,16 @@ Le générateur est dans \texttt{generator.py} :
 \begin{lstlisting}[language=Python]
 generate_transactions(n_transactions, n_items, width=(5, 20), seed=None)
 \end{lstlisting}
-Les trois premiers paramètres sont ceux de l'énoncé. Les items s'appellent \texttt{p0}, \texttt{p1}, \ldots, \texttt{p}$_{n-1}$ ; pour chaque transaction, on tire sa taille uniformément dans l'intervalle \texttt{width} (bornes comprises), puis autant d'items distincts. La fonction renvoie une liste de listes de chaînes, le même format que les jeux de la Section~1. La graine \texttt{seed} rend les jeux reproductibles : le benchmark utilise les mêmes transactions pour les trois méthodes. Par exemple, \texttt{python3 generator.py} affiche 5 transactions sur 10 items avec \texttt{width=(2, 6)} :
+Les trois premiers paramètres sont ceux de l'énoncé. Les items s'appellent \texttt{p0}, \texttt{p1}, \ldots, \texttt{p}$_{n-1}$ ; pour chaque transaction, on tire sa taille uniformément dans l'intervalle \texttt{width} (bornes comprises), puis autant d'items distincts, tirés selon une popularité fixe décrite ci-dessous. La fonction renvoie une liste de listes de chaînes, le même format que les jeux de la Section~1. La graine \texttt{seed} rend les jeux reproductibles : le benchmark utilise les mêmes transactions pour les trois méthodes. Par exemple, \texttt{python3 generator.py} affiche 5 transactions sur 10 items avec \texttt{width=(2, 6)} :
 \begin{lstlisting}
-['p6', 'p0', 'p4', 'p7', 'p3']
-['p4', 'p7', 'p5', 'p9', 'p1']
-['p2', 'p4', 'p9', 'p6', 'p0', 'p8']
-['p8', 'p2', 'p4', 'p0']
-['p5', 'p7']
+['p6', 'p2', 'p1', 'p3', 'p4']
+['p3', 'p1', 'p6']
+['p6', 'p9', 'p3', 'p5', 'p4', 'p0']
+['p6', 'p8']
+['p3', 'p0', 'p2', 'p4']
 \end{lstlisting}
 
-Le tirage est uniforme : avec des transactions de $\bar{w}$ items en moyenne sur $n$ items, chaque item a un support espéré de $\bar{w}/n$. Les benchmarks ci-dessous jouent sur ce rapport.
+Comme dans un vrai panier de supermarché, les items n'ont pas tous la même popularité : l'item $p_i$ est tiré avec un poids $1/\sqrt{i+1}$, fixé une fois pour toutes (ce n'est pas un paramètre). Avec 100 items, \texttt{p0} est ainsi 10 fois plus probable que \texttt{p99}. Nous avons choisi cette loi parce qu'avec un tirage uniforme, tous les items ont le même support espéré : ils sont alors presque tous fréquents ou presque tous infréquents, et Brute-force génère les mêmes candidats que les deux autres méthodes, ou bien l'algorithme s'arrête. Le seul cas intermédiaire est un \texttt{minsup} très proche du support espéré : seuls les items favorisés par le hasard sont fréquents, et leur nombre change beaucoup avec le nombre de transactions. Avec des popularités différentes, une partie seulement des items est fréquente, et cette partie reste la même quand le nombre de transactions varie.
 
 \subsection{Question 2 : benchmark des trois méthodes}
 
@@ -28,23 +28,23 @@ Le script \texttt{section2\_benchmark.py} produit les figures \texttt{figures/s2
   \centering
   \begin{subfigure}{0.49\linewidth}
     \includegraphics[width=\linewidth]{s2_methodes_equivalentes.png}
-    \caption{20 items, \texttt{width=(5,12)}, \texttt{minsup=0.25}}
+    \caption{10 items, \texttt{width=(4,8)}, \texttt{minsup=0.2}}
     \label{fig:s2-equiv}
   \end{subfigure}
   \hfill
   \begin{subfigure}{0.49\linewidth}
     \includegraphics[width=\linewidth]{s2_bruteforce_lent.png}
-    \caption{1000 items, \texttt{width=(5,15)}, \texttt{minsup=0.015}}
+    \caption{100 items, \texttt{width=(5,15)}, \texttt{minsup=0.1}}
     \label{fig:s2-bf}
   \end{subfigure}
   \caption{Temps d'exécution en fonction du nombre de transactions.}
 \end{figure}
 
 \paragraph{Figure~\ref{fig:s2-equiv} : le choix de la méthode n'a pas d'influence.}
-Avec 20 items et des transactions de 5 à 12 items, chaque item a un support espéré d'environ $8.5/20 \approx 0.42 > 0.25$ : les 20 items sont fréquents. Une paire a un support espéré d'environ $\frac{8.5 \times 7.5}{20 \times 19} \approx 0.17 < 0.25$ : aucune paire n'est fréquente. Comme $F_1$ contient tous les items, les trois méthodes génèrent exactement les mêmes $\binom{20}{2} = 190$ candidats au niveau 2, aucun n'est élagué, tous sont comptés, puis l'algorithme s'arrête. Presque tout le temps est passé dans le comptage du support, qui est le même pour les trois méthodes et proportionnel au nombre de transactions : les trois courbes se superposent et croissent linéairement.
+Avec seulement 10 items et des transactions de 4 à 8 items, une transaction contient en moyenne 6 des 10 items : les 10 items et les 45 paires sont fréquents dans tous nos jeux, ainsi qu'une soixantaine des 120 triplets et une dizaine de 4-itemsets. Aux niveaux 2 et 3, $F_{k-1}$ contient tous les itemsets possibles, et les trois méthodes génèrent exactement les mêmes candidats ($\binom{10}{2} = 45$ puis $\binom{10}{3} = 120$), tous comptés. Elles ne diffèrent qu'aux niveaux 4 et 5 : en moyenne, Brute-force génère $210 + 252$ candidats, $F_{k-1} \times F_1$ $157 + 42$ et $F_{k-1} \times F_{k-1}$ $134 + 20$. Ces quelques centaines de candidats en plus sont élagués sans parcourir les transactions, ce qui ne coûte presque rien. Presque tout le temps est passé dans le comptage du support d'environ 210 candidats, le même pour les trois méthodes et proportionnel au nombre de transactions : les trois courbes se superposent et croissent linéairement, de 0.010 à 0.037~s.
 
 \paragraph{Figure~\ref{fig:s2-bf} : Brute-force est beaucoup plus lent.}
-Avec 1000 items et des transactions de 5 à 15 items (10 en moyenne), chaque item a un support espéré de $10/1000 = 0.01$, en dessous de \texttt{minsup=0.015}. Seuls les items dont le support dépasse le seuil par hasard sont fréquents : 66 à 94 selon la graine pour $N = 1000$, puis de moins en moins quand $N$ augmente, car le support mesuré s'écarte de moins en moins de 0.01 (2 à 12 items pour $N = 3000$). Aucune paire n'est fréquente (support espéré d'environ $0.01^2$). Brute-force énumère quand même les $\binom{1000}{2} = 499\,500$ paires et vérifie pour chacune ses sous-ensembles avant de l'élaguer. $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ne génèrent que les paires d'items fréquents : environ 3200 en moyenne pour $N = 1000$, une quinzaine pour $N = 3000$. Le nombre de candidats \emph{comptés} est le même pour les trois méthodes (voir Section 1). L'écart entre Brute-force et les deux autres méthodes est donc presque constant, environ 0.37~s : c'est le coût de l'énumération des 499\,500 paires, qui ne dépend que du nombre d'items. Les deux autres méthodes passent de 0.16~s à 0.08~s entre $N = 1000$ et $N = 1500$, parce qu'il y a beaucoup moins de paires à compter, puis remontent lentement jusqu'à 0.11~s : il reste à compter le support des 1000 items, proportionnel à $N$. Brute-force suit les mêmes variations, décalées de 0.37~s.
+Avec 100 items, seuls les items les plus populaires dépassent \texttt{minsup=0.1} : 27 à 35 selon la graine, quel que soit le nombre de transactions. Parmi les paires de ces items, 3 à 7 sont fréquentes, et aucun triplet n'est fréquent. Brute-force énumère quand même toutes les paires et tous les triplets parmi les 100 items, soit $\binom{100}{2} + \binom{100}{3} = 166\,650$ combinaisons, et vérifie pour chacune ses sous-ensembles avant de l'élaguer. $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ne partent que des items et des paires fréquents : elles génèrent en moyenne 446 paires, puis 117 et 6 triplets respectivement. Le nombre de candidats \emph{comptés} est le même pour les trois méthodes (voir Section 1), environ 550. Les deux autres méthodes passent de 0.025 à 0.076~s, et Brute-force de 0.16 à 0.20~s. L'écart, environ 0.13~s, ne dépend presque pas du nombre de transactions : c'est le coût de l'énumération des 166\,650 combinaisons, qui ne dépend que du nombre d'items. Les trois courbes ont à peu près la même pente, celle du comptage.
 
 \paragraph{Conclusion.}
-Les trois méthodes comptent les mêmes candidats ; elles ne diffèrent que par le travail de génération et d'élagage. Ce travail est négligeable quand il y a peu d'items ou quand presque tous les items sont fréquents (figure~\ref{fig:s2-equiv}). Il domine quand il y a beaucoup d'items dont peu sont fréquents (figure~\ref{fig:s2-bf}), ce qui est aussi le cas des vrais paniers d'achat. Dans nos deux figures, $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ont les mêmes temps : seuls des items sont fréquents, l'algorithme s'arrête au niveau 2, et à ce niveau les deux méthodes génèrent exactement les mêmes candidats (toutes les paires d'items fréquents). Sur les jeux (a) et (b) de la Section 1, $F_{k-1} \times F_{k-1}$ génère moins de candidats que $F_{k-1} \times F_1$ (21 contre 28, 22 contre 31). C'est donc cette méthode que nous utilisons en Section 3.
+Les trois méthodes comptent les mêmes candidats ; elles ne diffèrent que par le travail de génération et d'élagage. Ce travail est négligeable quand il y a peu d'items et que presque tous les itemsets sont fréquents (figure~\ref{fig:s2-equiv}). Il domine quand il y a beaucoup d'items dont peu sont fréquents (figure~\ref{fig:s2-bf}), ce qui est le cas des vrais paniers d'achat. Dans nos deux figures, $F_{k-1} \times F_1$ et $F_{k-1} \times F_{k-1}$ ont des temps très proches : elles génèrent les mêmes paires, et ne diffèrent qu'aux niveaux supérieurs, de quelques dizaines ou centaines de candidats, ce qui coûte peu. Sur les jeux (a) et (b) de la Section 1, $F_{k-1} \times F_{k-1}$ génère moins de candidats que $F_{k-1} \times F_1$ (21 contre 28, 22 contre 31). C'est donc cette méthode que nous utilisons en Section 3.

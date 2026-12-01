@@ -2,7 +2,7 @@
 """Section 2, question 2 : benchmark des 3 methodes de generation de candidats.
 
 Figures produites dans figures/ :
-  s2_methodes_equivalentes.png : peu d'items, tous frequents : le choix de la methode ne compte pas
+  s2_methodes_equivalentes.png : peu d'items, tous frequents : le choix de la methode compte peu
   s2_bruteforce_lent.png       : beaucoup d'items, peu de frequents : Brute-force bien plus lent
 """
 import math
@@ -30,10 +30,10 @@ STYLE = {
 SCENARIOS = [
     dict(fichier="s2_methodes_equivalentes.png", varie="n_transactions",
          valeurs=[1000, 1500, 2000, 2500, 3000],
-         n_items=20, width=(5, 12), minsup=0.25),
+         n_items=10, width=(4, 8), minsup=0.2),
     dict(fichier="s2_bruteforce_lent.png", varie="n_transactions",
          valeurs=[1000, 1500, 2000, 2500, 3000],
-         n_items=1000, width=(5, 15), minsup=0.015),
+         n_items=100, width=(5, 15), minsup=0.1),
 ]
 XLABEL = {"n_transactions": "Nombre de transactions", "n_items": "Nombre d'items"}
 
