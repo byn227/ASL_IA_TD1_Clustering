@@ -49,9 +49,9 @@ Depuis le dossier `TD2/`, venv activé :
 |---|---|
 | `python3 section1_tests.py` | Section 1 : comparaison avec l'affichage de l'énoncé (Bread/Milk), jeux (a) et (b) |
 | `python3 generator.py` | Section 2.1 : exemple de 5 transactions |
-| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~1 min) |
+| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~40 s) |
 | `python3 section3_verif.py` | Section 3.1–3.2 : MLxtend et Spark sur Bread/Milk, comparaison avec l'énoncé et notre implémentation |
-| `python3 section3_benchmark.py` | Section 3.3 : benchmark vs MLxtend et Spark (figures `figures/s3_*.png`, ~3 min 30) |
+| `python3 section3_benchmark.py` | Section 3.3 : benchmark vs MLxtend et Spark (figures `figures/s3_*.png`, ~2 min 30) |
 
 Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
 
@@ -66,13 +66,13 @@ Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
 
 ### Personne B — NGUYEN Dinh Huy : outils et bibliothèques (S2.1 + S3)
 
-- [x] `generator.py` (S2.1) — écrit provisoirement par A pour lancer S2.2 ; relu par B (pas de modification), paragraphe S2.1 rédigé dans `section2.tex`.
+- [x] `generator.py` (S2.1) — écrit provisoirement par A pour lancer S2.2 ; relu par B ; popularité fixe (1/√(i+1)) ajoutée ensuite par A ; paragraphe S2.1 rédigé dans `section2.tex`.
   Seulement les 3 paramètres de l'énoncé (+ `seed`). Popularité fixe des items (poids 1/√(i+1)) : avec un tirage
   uniforme, les items sont tous fréquents ou tous infréquents, et la figure « Brute-force lent » n'est pas linéaire.
   Figures : `n_items=10, width=(4,8), minsup=0.2` (méthodes équivalentes) et `n_items=100, width=(5,15), minsup=0.1` (Brute-force lent).
 - [x] Environnement : venv `../venv-bigdata`, `mlxtend` 0.25.0, `pyspark` 4.3.0, **Java** (OpenJDK 25, sous Linux)
 - [x] `section3_verif.py` : MLxtend et Spark sur Bread/Milk → **mêmes 8 itemsets et mêmes supports que l'énoncé et que notre implémentation**
-- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=10, width=(4,8), minsup=0.2` ; Spark bat notre implémentation avec `n_items=30, width=(10,20), minsup=0.1` (**à relancer sous Linux** après le changement de générateur)
+- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=10, width=(4,8), minsup=0.2` ; Spark bat notre implémentation avec `n_items=30, width=(10,20), minsup=0.1`
 - [x] Partie S3 du compte rendu (`rapport/section3.tex`), `rapport/rapport.tex` (modèle du TD1, `\input{section1}`…)
 - [x] `requirements.txt`, compléter le README (installation, Section 3)
 - [x] Archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
