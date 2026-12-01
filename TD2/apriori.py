@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Frequent Itemset Generation d'Apriori (sections 6.2.2 et 6.2.3 du livre).
 
 Trois methodes de generation des candidats a l'iteration k :
@@ -31,12 +30,7 @@ def candidats_bruteforce(items, frequents_prec, k):
 
 
 def candidats_fk1_f1(f1, frequents_prec, k):
-    """Chaque itemset de F(k-1) etendu par chaque item de F1 qu'il ne contient pas.
-
-    On n'impose pas que l'item ajoute soit plus grand que le dernier item :
-    c'est ce qui donne les candidats de l'enonce (ex. Beer,Bread,Diapers N),
-    les doublons sont elimines par l'ensemble.
-    """
+    """Chaque itemset de F(k-1) etendu par chaque item de F1 qu'il ne contient pas."""
     return {f | {i} for f in frequents_prec for i in f1 if i not in f}
 
 

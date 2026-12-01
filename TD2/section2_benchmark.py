@@ -2,9 +2,8 @@
 """Section 2, question 2 : benchmark des 3 methodes de generation de candidats.
 
 Figures produites dans figures/ :
-  s2_methodes_equivalentes.png : peu d'items, le choix de la methode ne compte pas
-  s2_bruteforce_lent.png       : beaucoup d'items rares, Brute-force bien plus lent
-  s2_nombre_items.png          : N fixe, on fait varier le nombre d'items
+  s2_methodes_equivalentes.png : peu d'items, tous frequents : le choix de la methode ne compte pas
+  s2_bruteforce_lent.png       : beaucoup d'items, peu de frequents : Brute-force bien plus lent
 """
 import math
 import os
@@ -18,7 +17,7 @@ from apriori import METHODES, frequent_itemsets
 from generator import generate_transactions
 
 FIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
-RUNS = 10  # moyenne sur RUNS jeux de donnees differents (graines 0..RUNS-1)
+RUNS = 30  # moyenne sur RUNS jeux de donnees differents (graines 0..RUNS-1)
 LIMITE_BRUTEFORCE = 2_000_000  # nombre max de combinaisons C(n, k) a enumerer
 
 STYLE = {
@@ -31,13 +30,10 @@ STYLE = {
 SCENARIOS = [
     dict(fichier="s2_methodes_equivalentes.png", varie="n_transactions",
          valeurs=[1000, 1500, 2000, 2500, 3000],
-         n_items=20, width=(5, 12), skew=0.0, minsup=0.25),
+         n_items=20, width=(5, 12), minsup=0.25),
     dict(fichier="s2_bruteforce_lent.png", varie="n_transactions",
          valeurs=[1000, 1500, 2000, 2500, 3000],
-         n_items=100, width=(5, 15), skew=0.5, minsup=0.1),
-    dict(fichier="s2_nombre_items.png", varie="n_items",
-         valeurs=[80, 90, 100, 110, 120, 130],
-         n_transactions=1000, width=(5, 15), skew=0.5, minsup=0.1),
+         n_items=1000, width=(5, 15), minsup=0.015),
 ]
 XLABEL = {"n_transactions": "Nombre de transactions", "n_items": "Nombre d'items"}
 
@@ -52,13 +48,13 @@ def combinaisons_bruteforce(transactions, n_items, minsup):
 def mesurer(scenario):
     temps = {m: [] for m in METHODES}
     for v in scenario["valeurs"]:
-        params = {k: scenario[k] for k in ("n_transactions", "n_items", "width", "skew")
+        params = {k: scenario[k] for k in ("n_transactions", "n_items", "width")
                   if k in scenario}
         params[scenario["varie"]] = v
         cumul = {m: 0.0 for m in METHODES}
         for run in range(RUNS):
             T = generate_transactions(params["n_transactions"], params["n_items"],
-                                      params["width"], seed=run, skew=params["skew"])
+                                      params["width"], seed=run)
             cout = combinaisons_bruteforce(T, params["n_items"], scenario["minsup"])
             if cout > LIMITE_BRUTEFORCE:
                 raise RuntimeError(f"{scenario['fichier']} : Brute-force enumererait "
@@ -85,10 +81,10 @@ def tracer(scenario, temps):
     plt.xlabel(XLABEL[scenario["varie"]])
     plt.ylabel("Temps (secondes)")
     plt.xticks(scenario["valeurs"])
-    fixes = {k: scenario[k] for k in ("n_transactions", "n_items", "width", "skew", "minsup")
+    fixes = {k: scenario[k] for k in ("n_transactions", "n_items", "width", "minsup")
              if k in scenario}
     plt.title(", ".join(f"{k}={v}" for k, v in fixes.items()), fontsize=8)
-    plt.legend(loc="upper left")
+    plt.legend()  # matplotlib choisit la place qui cache le moins les courbes
     plt.tight_layout()
     chemin = os.path.join(FIG_DIR, scenario["fichier"])
     plt.savefig(chemin, dpi=150)

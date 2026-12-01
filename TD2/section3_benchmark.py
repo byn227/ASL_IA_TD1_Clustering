@@ -36,9 +36,9 @@ STYLE = {
 # Seul le nombre de transactions varie, le reste est fixe
 SCENARIOS = [
     dict(fichier="s3_mon_implem_plus_rapide.png",
-         n_items=100, width=(5, 15), skew=0.5, minsup=0.1),
+         n_items=20, width=(5, 12), minsup=0.25),
     dict(fichier="s3_spark_plus_rapide.png",
-         n_items=30, width=(10, 20), skew=0.0, minsup=0.1),
+         n_items=30, width=(10, 20), minsup=0.1),
 ]
 
 
@@ -55,7 +55,7 @@ def lancer(implem, spark, transactions, minsup):
 def mesurer(spark, scenario):
     # Les premieres executions de Spark sont plus lentes (demarrage de la JVM)
     T = generate_transactions(VALEURS_N[0], scenario["n_items"], scenario["width"],
-                              seed=0, skew=scenario["skew"])
+                              seed=0)
     for _ in range(ECHAUFFEMENT):
         lancer("spark", spark, T, scenario["minsup"])
 
@@ -64,7 +64,7 @@ def mesurer(spark, scenario):
         cumul = {i: 0.0 for i in IMPLEMS}
         for run in range(RUNS):
             T = generate_transactions(n, scenario["n_items"], scenario["width"],
-                                      seed=run, skew=scenario["skew"])
+                                      seed=run)
             for i in IMPLEMS:
                 debut = time.time()
                 resultat = lancer(i, spark, T, scenario["minsup"])
@@ -85,7 +85,7 @@ def tracer(scenario, temps):
     plt.xlabel("Nombre de transactions")
     plt.ylabel("Temps (secondes)")
     plt.xticks(VALEURS_N)
-    fixes = {k: scenario[k] for k in ("n_items", "width", "skew", "minsup")}
+    fixes = {k: scenario[k] for k in ("n_items", "width", "minsup")}
     plt.title(", ".join(f"{k}={v}" for k, v in fixes.items()), fontsize=8)
     plt.legend()  # matplotlib choisit la place qui cache le moins les courbes
     plt.tight_layout()

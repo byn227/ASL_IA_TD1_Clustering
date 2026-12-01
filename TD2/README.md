@@ -24,9 +24,9 @@ def frequent_itemsets(transactions, minsup, method, verbose=False, stats=None) -
 #   stats (optionnel, dict) : rempli avec le nombre de candidats generes / elagues / comptes par niveau
 
 # generator.py
-def generate_transactions(n_transactions, n_items, width=(5, 20), seed=None, skew=0.0) -> list[list[str]]
-#   items "p0", "p1", ... ; chaque transaction contient entre width[0] et width[1] items distincts
-#   skew = 0 : tirage uniforme ; skew > 0 : popularite des items de type Zipf
+def generate_transactions(n_transactions, n_items, width=(5, 20), seed=None) -> list[list[str]]
+#   items "p0", "p1", ... ; chaque transaction contient entre width[0] et width[1] items distincts,
+#   tires uniformement ; seed rend le jeu reproductible
 ```
 
 ## Installation
@@ -49,7 +49,7 @@ Depuis le dossier `TD2/`, venv activé :
 |---|---|
 | `python3 section1_tests.py` | Section 1 : comparaison avec l'affichage de l'énoncé (Bread/Milk), jeux (a) et (b) |
 | `python3 generator.py` | Section 2.1 : exemple de 5 transactions |
-| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~20 s) |
+| `python3 section2_benchmark.py` | Section 2 : benchmark des 3 méthodes (figures `figures/s2_*.png`, ~2 min 30) |
 | `python3 section3_verif.py` | Section 3.1–3.2 : MLxtend et Spark sur Bread/Milk, comparaison avec l'énoncé et notre implémentation |
 | `python3 section3_benchmark.py` | Section 3.3 : benchmark vs MLxtend et Spark (figures `figures/s3_*.png`, ~3 min 30) |
 
@@ -61,17 +61,17 @@ Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
 
 - [x] `apriori.py` : 3 méthodes de génération, élagage selon le principe Apriori, comptage du support, affichage verbose
 - [x] `section1_tests.py` : comparaison avec l'énoncé (Bread/Milk) → **les 3 méthodes reproduisent exactement l'énoncé** ; jeux (a) et (b)
-- [x] `section2_benchmark.py` : 3 figures `figures/s2_*.png`
+- [x] `section2_benchmark.py` : 2 figures `figures/s2_*.png` (données uniformes, seulement les 3 paramètres de l'énoncé)
 - [x] Parties S1 et S2 du compte rendu (`rapport/section1.tex`, `rapport/section2.tex`, compilation testée avec le préambule du TD1)
 
 ### Personne B — NGUYEN Dinh Huy : outils et bibliothèques (S2.1 + S3)
 
 - [x] `generator.py` (S2.1) — écrit provisoirement par A pour lancer S2.2 ; relu par B (pas de modification), paragraphe S2.1 rédigé dans `section2.tex`.
-  Paramètre optionnel `skew` en plus (popularité de type Zipf, 0 par défaut = uniforme) : avec des données
-  uniformes, Brute-force n'est jamais nettement plus lent, donc impossible d'obtenir la figure « Brute-force lent ».
+  Seulement les 3 paramètres de l'énoncé (+ `seed`), tirage uniforme. La figure « Brute-force lent » est obtenue
+  avec beaucoup d'items et un minsup au-dessus du support espéré d'un item (`n_items=1000, width=(5,15), minsup=0.015`).
 - [x] Environnement : venv `../venv-bigdata`, `mlxtend` 0.25.0, `pyspark` 4.3.0, **Java** (OpenJDK 25, sous Linux)
 - [x] `section3_verif.py` : MLxtend et Spark sur Bread/Milk → **mêmes 8 itemsets et mêmes supports que l'énoncé et que notre implémentation**
-- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=100, width=(5,15), skew=0.5, minsup=0.1` ; Spark bat notre implémentation avec `n_items=30, width=(10,20), uniforme, minsup=0.1`
+- [x] `section3_benchmark.py` : figures `figures/s3_*.png` → notre implémentation bat Spark avec `n_items=20, width=(5,12), minsup=0.25` (**à relancer sous Linux**, ancienne figure obtenue avec `skew`) ; Spark bat notre implémentation avec `n_items=30, width=(10,20), minsup=0.1`
 - [x] Partie S3 du compte rendu (`rapport/section3.tex`), `rapport/rapport.tex` (modèle du TD1, `\input{section1}`…)
 - [x] `requirements.txt`, compléter le README (installation, Section 3)
 - [x] Archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
@@ -85,9 +85,9 @@ Compte rendu : `cd rapport && latexmk -pdf rapport.tex`
   chaque groupe est trié par ordre lexicographique.
 - **Brute-force et mémoire** : C(n, k) croît très vite (C(100,5) ≈ 75 millions). `apriori.py` génère les
   combinaisons à la volée, la mémoire n'explose donc plus, mais le **temps** si → éviter Brute-force avec
-  beaucoup d'items et un minsup bas / skew élevé. `section2_benchmark.py` s'arrête au-delà de 2 millions de combinaisons.
-- **S3.3** : utiliser `frequent_itemsets(T, minsup, "fk1_fk1")`. La configuration `n_items=100, width=(5,15),
-  skew=0.5, minsup=0.1` tourne en ~0,03–0,1 s pour 1000–3000 transactions → probablement plus rapide que Spark ;
+  beaucoup d'items et des itemsets fréquents longs. `section2_benchmark.py` s'arrête au-delà de 2 millions de combinaisons.
+- **S3.3** : utiliser `frequent_itemsets(T, minsup, "fk1_fk1")`. La configuration `n_items=20, width=(5,12),
+  minsup=0.25` tourne en ~0,01–0,04 s pour 1000–3000 transactions → plus rapide que Spark (~0,4 s) ;
   pour que Spark gagne, augmenter le nombre de candidats (minsup plus bas, transactions plus longues).
 - **Spark** met ~1 s à démarrer la JVM → plus rapide que notre code seulement quand il y a beaucoup de
   candidats (minsup bas, beaucoup d'items par transaction).
