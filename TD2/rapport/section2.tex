@@ -5,14 +5,20 @@
 
 \subsection{Question 1 : générateur synthétique de transactions}
 
-% TODO (Huy) : relire / completer, le generateur est ta partie
 Le générateur est dans \texttt{generator.py} :
 \begin{lstlisting}[language=Python]
 generate_transactions(n_transactions, n_items, width=(5, 20), seed=None, skew=0.0)
 \end{lstlisting}
-Les items s'appellent \texttt{p0}, \texttt{p1}, \ldots ; chaque transaction contient un nombre d'items distincts tiré uniformément dans l'intervalle \texttt{width}. La graine \texttt{seed} rend les jeux reproductibles.
+Les trois premiers paramètres sont ceux de l'énoncé. Les items s'appellent \texttt{p0}, \texttt{p1}, \ldots, \texttt{p}$_{n-1}$ ; pour chaque transaction, on tire sa taille uniformément dans l'intervalle \texttt{width} (bornes comprises), puis autant d'items distincts. La fonction renvoie une liste de listes de chaînes, le même format que les jeux de la Section~1. La graine \texttt{seed} rend les jeux reproductibles : le benchmark utilise les mêmes transactions pour les trois méthodes. Par exemple, \texttt{python3 generator.py} affiche 5 transactions sur 10 items avec \texttt{width=(2, 6)} :
+\begin{lstlisting}
+['p6', 'p0', 'p4', 'p7', 'p3']
+['p4', 'p7', 'p5', 'p9', 'p1']
+['p2', 'p4', 'p9', 'p6', 'p0', 'p8']
+['p8', 'p2', 'p4', 'p0']
+['p5', 'p7']
+\end{lstlisting}
 
-Le paramètre optionnel \texttt{skew} règle la popularité des items : l'item $p_i$ a un poids $1/(i+1)^{\texttt{skew}}$ (loi de type Zipf), et les items d'une transaction sont tirés sans remise selon ces poids. Avec \texttt{skew=0} (défaut), le tirage est uniforme. Nous avons ajouté ce paramètre parce qu'avec un tirage uniforme, tous les items ont le même support espéré, et toutes les paires aussi. $F_{k-1}$ contient alors soit presque tous les itemsets de taille $k-1$, soit presque aucun : $F_{k-1} \times F_{k-1}$ génère autant de candidats que Brute-force, ou bien l'algorithme s'arrête. Avec \texttt{skew > 0}, comme dans un vrai panier de supermarché, quelques items sont très fréquents et la plupart sont rares : c'est le cas où les méthodes se distinguent.
+Le paramètre optionnel \texttt{skew} règle la popularité des items : l'item $p_i$ a un poids $1/(i+1)^{\texttt{skew}}$ (loi de type Zipf), et les items d'une transaction sont tirés sans remise selon ces poids. Avec \texttt{skew=0.5} et 100 items, \texttt{p0} a ainsi un poids 10 fois plus grand que \texttt{p99}. Avec \texttt{skew=0} (défaut), le tirage est uniforme. Nous avons ajouté ce paramètre parce qu'avec un tirage uniforme, tous les items ont le même support espéré, et toutes les paires aussi. $F_{k-1}$ contient alors soit presque tous les itemsets de taille $k-1$, soit presque aucun : $F_{k-1} \times F_{k-1}$ génère autant de candidats que Brute-force, ou bien l'algorithme s'arrête. Avec \texttt{skew > 0}, comme dans un vrai panier de supermarché, quelques items sont très fréquents et la plupart sont rares : c'est le cas où les méthodes se distinguent.
 
 \subsection{Question 2 : benchmark des trois méthodes}
 

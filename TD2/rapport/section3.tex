@@ -1,0 +1,96 @@
+% Section 3 - a inclure dans rapport.tex avec \input{section3}
+% Packages utilises : listings (memes que le rapport du TD1)
+\section{Comparaison avec les implémentations de MLxtend et Spark MLlib}
+
+\subsection{Question 1 : MLxtend}
+
+Comme le conseille l'énoncé, nous avons installé MLxtend dans un environnement virtuel, \texttt{../venv-bigdata} ; les commandes sont dans la partie « Organisation du rendu et utilisation du code ». Nous avons utilisé Python 3.14 et MLxtend 0.25.0. MLxtend demande les transactions sous forme d'un DataFrame pandas \emph{one-hot} : une ligne par transaction, une colonne par item, et \texttt{True} si l'item est dans la transaction. C'est le rôle de \texttt{TransactionEncoder}, comme dans le tutoriel. Le script \texttt{section3\_verif.py} lance ensuite \texttt{apriori(df, min\_support=0.6, use\_colnames=True)} sur le jeu Bread, Milk\ldots{} et compare le résultat au tableau de l'énoncé et à notre fonction \texttt{frequent\_itemsets} (méthode $F_{k-1} \times F_{k-1}$) :
+\begin{lstlisting}
+   support                     itemsets
+0      0.6            frozenset({Beer})
+1      0.8           frozenset({Bread})
+2      0.8         frozenset({Diapers})
+3      0.8            frozenset({Milk})
+4      0.6   frozenset({Diapers, Beer})
+5      0.6  frozenset({Diapers, Bread})
+6      0.6     frozenset({Milk, Bread})
+7      0.6   frozenset({Milk, Diapers})
+identique a l'enonce : True
+identique a notre implementation : True
+\end{lstlisting}
+
+\paragraph{Pourquoi ce résultat est équivalent au nôtre.}
+\begin{itemize}
+  \item \textbf{Mêmes itemsets.} On trouve les 8 itemsets fréquents de la Section~1 : 4 items et 4 paires. C'est normal : pour un jeu de transactions et un \texttt{minsup} donnés, l'ensemble des itemsets fréquents est unique, il ne dépend pas de l'algorithme.
+  \item \textbf{Même support, autre unité.} MLxtend donne le support relatif, notre fonction le nombre de transactions : $0.6 = 3/5$ et $0.8 = 4/5$. Les deux utilisent la même règle, support $\geq$ \texttt{minsup}. Notre seuil entier $\lceil 0.6 \times 5 \rceil = 3$ revient au même. Le script divise nos supports par $N = 5$ avant de comparer.
+  \item \textbf{Même algorithme.} Dans le code source de MLxtend (\texttt{\_apriori\_gen}), les candidats de taille $k$ sont obtenus en fusionnant deux itemsets fréquents de taille $k-1$ qui ont les mêmes $k-2$ premiers items, puis élagués si un de leurs sous-ensembles n'est pas fréquent. C'est notre méthode $F_{k-1} \times F_{k-1}$. La différence est le comptage du support : à chaque niveau $k$, MLxtend calcule d'un coup, avec numpy, le support de tous les candidats de taille $k$ (\texttt{np.all} sur les colonnes du tableau one-hot), là où nous faisons une boucle Python sur les candidats et les transactions.
+  \item \textbf{Différences d'affichage seulement.} Avec notre version de pandas, un itemset s'affiche sous la forme \texttt{frozenset(\{Beer, Diapers\})}, et non \texttt{(Beer, Diapers)} comme dans l'énoncé. L'ordre des items à l'intérieur d'un itemset peut aussi changer d'une exécution à l'autre (\texttt{\{Milk, Bread\}} ou \texttt{\{Bread, Milk\}}) : un \texttt{frozenset} n'a pas d'ordre, et Python change le hachage des chaînes à chaque lancement. Le script compare donc des ensembles et non du texte.
+\end{itemize}
+
+\subsection{Question 2 : Spark MLlib}
+
+PySpark est installé dans le même environnement virtuel, et Spark a besoin de Java (voir aussi la partie « Organisation du rendu et utilisation du code »). Nous avons utilisé PySpark 4.3.0 avec OpenJDK 25. Le script \texttt{section3\_verif.py} reprend les lignes conseillées par l'énoncé (\texttt{SparkContext}, \texttt{setLogLevel("ERROR")}, \texttt{SparkSession}). Comme dans le tutoriel, il met les transactions dans un DataFrame Spark, une ligne \texttt{(id, liste d'items)} par transaction, puis lance \texttt{FPGrowth(itemsCol="items", minSupport=0.6)} et affiche \texttt{model.freqItemsets} :
+\begin{lstlisting}
++----------------+----+
+|           items|freq|
++----------------+----+
+|       [Diapers]|   4|
+|         [Bread]|   4|
+|[Bread, Diapers]|   3|
+|          [Milk]|   4|
+| [Milk, Diapers]|   3|
+|   [Milk, Bread]|   3|
+|          [Beer]|   3|
+| [Beer, Diapers]|   3|
++----------------+----+
+
+identique a l'enonce : True
+identique a notre implementation : True
+identique a MLxtend : True
+\end{lstlisting}
+
+\paragraph{Pourquoi ce résultat est équivalent au nôtre et à celui de MLxtend.}
+\begin{itemize}
+  \item \textbf{Mêmes itemsets, même support.} Spark trouve les 8 mêmes itemsets. La colonne \texttt{freq} est un nombre de transactions, comme le support renvoyé par notre fonction ; divisé par $N = 5$, il donne le support relatif de MLxtend ($3/5 = 0.6$, $4/5 = 0.8$). La documentation de Spark définit \texttt{minSupport} de la même façon : un item présent dans 3 transactions sur 5 a un support de $3/5 = 0.6$. Le script compare les trois résultats après avoir transformé chaque liste d'items en \texttt{frozenset} et divisé \texttt{freq} par $N$.
+  \item \textbf{Un autre algorithme, le même résultat.} Spark n'utilise pas Apriori mais FP-Growth, dans sa version parallèle PFP. FP-Growth ne génère pas de candidats. Un premier passage sur les données compte les items et garde les items fréquents. Un second passage range chaque transaction, réduite à ses items fréquents triés par fréquence décroissante, dans un arbre préfixe (le FP-tree), où les transactions qui commencent pareil partagent la même branche. Les itemsets fréquents sont ensuite extraits de cet arbre, item par item, sans relire les transactions. La méthode change, mais pas la définition : un itemset est fréquent si son support est $\geq$ \texttt{minsup}. Comme cet ensemble est unique pour un jeu de données et un seuil donnés, Apriori (le nôtre ou celui de MLxtend) et FP-Growth donnent forcément le même résultat.
+  \item \textbf{Différences d'affichage seulement.} L'ordre des lignes n'est pas celui de l'énoncé : chez nous \texttt{[Diapers]} est avant \texttt{[Bread]}, et la paire s'écrit \texttt{[Bread, Diapers]} au lieu de \texttt{[Diapers, Bread]}. FP-Growth ne parcourt pas les itemsets par taille comme Apriori, et Spark n'a pas de type ensemble : un itemset est une liste, dont l'ordre vient de la construction de l'arbre. Cet ordre ne change rien au résultat.
+\end{itemize}
+
+\subsection{Question 3 : benchmark contre MLxtend et Spark}
+
+Le script \texttt{section3\_benchmark.py} compare notre meilleure méthode, $F_{k-1} \times F_{k-1}$, avec MLxtend et Spark. Nous suivons les mêmes consignes qu'en Section~\ref{sec:benchmark} : seul le nombre de transactions varie (de 1000 à 3000), chaque point est la moyenne de 10 exécutions sur 10 jeux différents (graines 0 à 9), les trois implémentations tournent sur les mêmes transactions, et le temps est mesuré avec \texttt{time.time()}. Pour que la comparaison soit juste, nous mesurons à chaque fois le chemin complet, de la liste de transactions au résultat :
+\begin{itemize}
+  \item notre implémentation : l'appel à \texttt{frequent\_itemsets} ;
+  \item MLxtend : le passage au DataFrame one-hot (\texttt{TransactionEncoder}) puis \texttt{apriori} ;
+  \item Spark : la création du DataFrame Spark, \texttt{fit}, puis \texttt{collect()} sur les itemsets fréquents. Spark est paresseux : sans \texttt{collect()}, une partie du calcul n'est faite que plus tard, hors de la mesure.
+\end{itemize}
+La session Spark est créée une seule fois au début, et son démarrage n'est pas compté. Avant chaque scénario, nous lançons aussi 5 exécutions de Spark non mesurées : lors de nos essais, la première exécution prenait plus de 3~s, puis le temps baissait encore pendant quelques exécutions avant de se stabiliser autour de 0.4~s (la JVM optimise le code qui tourne souvent). Sans cet échauffement, les premiers points de la courbe de Spark seraient trop hauts. Spark tourne en mode local sur notre machine, avec 16 c\oe urs logiques ; notre implémentation et MLxtend n'utilisent qu'un c\oe ur.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{s3_mon_implem_plus_rapide.png}
+    \caption{100 items, \texttt{width=(5,15)}, \texttt{skew=0.5}, \texttt{minsup=0.1}}
+    \label{fig:s3-implem}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\linewidth}
+    \includegraphics[width=\linewidth]{s3_spark_plus_rapide.png}
+    \caption{30 items, \texttt{width=(10,20)}, uniforme, \texttt{minsup=0.1}}
+    \label{fig:s3-spark}
+  \end{subfigure}
+  \caption{Temps d'exécution en fonction du nombre de transactions.}
+\end{figure}
+
+\paragraph{Figure~\ref{fig:s3-implem} : notre implémentation est plus rapide que Spark.}
+Ce sont les paramètres de la figure~\ref{fig:s2-bf} : une trentaine d'items fréquents, quelques paires fréquentes et aucun triplet (le script affiche entre 34 et 37 itemsets fréquents). Il y a donc peu de candidats, et notre implémentation ne met que 0.016 à 0.048~s. Spark met environ 0.4~s (de 0.39 à 0.43~s), presque sans dépendre de $N$ : ce temps est surtout un coût fixe, payé à chaque exécution (envoi des données de Python à la JVM, découpage du travail en tâches, collecte des résultats), alors que le calcul lui-même est petit. MLxtend reste le plus rapide (moins de 0.01~s).
+
+\paragraph{Figure~\ref{fig:s3-spark} : Spark est plus rapide que notre implémentation.}
+Avec 30 items et des transactions de 10 à 20 items, une transaction contient en moyenne la moitié des items. Le support espéré d'un triplet est d'environ 0.13, au-dessus de \texttt{minsup=0.1}, celui d'un 4-itemset d'environ 0.07, en dessous. À partir de $N = 1500$, le script affiche 4525 itemsets fréquents, soit $30 + 435 + 4060$ : tous les items, toutes les paires et tous les triplets sont fréquents. Au niveau 4, $F_{k-1} \times F_{k-1}$ génère alors les $\binom{30}{4} = 27\,405$ candidats, aucun n'est élagué, et notre boucle Python teste chacun contre chacune des $N$ transactions : le temps passe de 1.07 à 3.68~s et croît linéairement avec $N$. Spark utilise FP-Growth, qui ne génère pas de candidats, et répartit le travail sur 16 c\oe urs logiques : il passe de 0.52 à 1.11~s. MLxtend génère les mêmes candidats que nous, mais compte leur support avec numpy, en code compilé : il reste le plus rapide (0.08 à 0.17~s).
+
+\paragraph{Quand faire sa propre implémentation, et quand utiliser un outil existant ?}
+\begin{itemize}
+  \item \textbf{Sa propre implémentation} est utile pour comprendre l'algorithme, ce qui était le but de la Section~1, ou quand on a besoin de quelque chose qu'aucun outil ne propose, comme l'affichage F/I/N de l'énoncé ou une méthode de génération particulière. Elle demande du travail de test : nous avons dû comparer notre résultat à l'énoncé et aux deux bibliothèques. En Python pur, elle reste lente dès qu'il y a beaucoup de candidats.
+  \item \textbf{Une implémentation centralisée comme MLxtend} est le meilleur choix quand les données tiennent dans la mémoire d'une machine, ce qui est le cas de tous nos tests : c'est la plus rapide, et elle est déjà testée. Sa limite est la mémoire : pour compter les supports d'un niveau, \texttt{np.all} crée un tableau de booléens de taille $N \times$ nombre de candidats $\times\, k$, soit environ 330~Mo au niveau 4 de la figure~\ref{fig:s3-spark} pour $N = 3000$. Avec beaucoup plus de transactions, il faut passer à l'option \texttt{low\_memory}, plus lente, ou à un autre outil.
+  \item \textbf{Une implémentation distribuée comme Spark} paie un coût fixe à chaque exécution, et plusieurs secondes au démarrage. Elle ne vaut donc pas le coup pour de petits jeux comme les nôtres. Elle devient intéressante quand les données sont trop grandes pour une seule machine ou que le calcul est très lourd : le travail est alors réparti sur plusieurs machines. Notre benchmark ne montre qu'une partie de cet avantage, avec 3000 transactions au plus et une seule machine.
+\end{itemize}

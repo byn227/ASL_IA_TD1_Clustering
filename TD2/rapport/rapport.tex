@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Les figures sont celles generees par nos scripts
+\graphicspath{{../figures/}{figures/}}
+
+% Autorise un retour a la ligne apres les _ des noms de fichiers
+\let\underscoreorig\_
+\renewcommand{\_}{\underscoreorig\allowbreak}
+\emergencystretch=1em
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  breaklines=true,
+}
+
+\title{TD Règles d'association - Compte rendu}
+\author{NGUYEN Dinh Huy \and NGUYEN Vinh Tri}
+\date{Data Mining - INSA Centre Val de Loire - Décembre 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ======================================================================
+\section*{Organisation du rendu et utilisation du code}
+\addcontentsline{toc}{section}{Organisation du rendu et utilisation du code}
+
+\paragraph{Installation.} Comme le conseille l'énoncé, nous avons installé les bibliothèques dans un environnement virtuel, à côté du dossier du rendu :
+\begin{lstlisting}
+python3 -m venv ../venv-bigdata
+source ../venv-bigdata/bin/activate
+pip3 install -r requirements.txt
+\end{lstlisting}
+\texttt{requirements.txt} contient MLxtend, PySpark et Matplotlib (pour les figures). Spark a aussi besoin de Java : la commande \texttt{java -version} doit fonctionner. Nous avons utilisé Python 3.14 et OpenJDK 25.
+
+\paragraph{Exécution.} Une fois le venv activé, chaque script se lance depuis le dossier du rendu avec \texttt{python3 <script>} :
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  Script & Contenu \\
+  \midrule
+  \texttt{section1\_tests.py} & Section 1 : Bread, Milk\ldots{} comparé à l'énoncé, jeux (a) et (b) \\
+  \texttt{generator.py} & Section 2, Question 1 : exemple de 5 transactions \\
+  \texttt{section2\_benchmark.py} & Section 2, Question 2 (\texttt{figures/s2\_*.png}, environ 20 s) \\
+  \texttt{section3\_verif.py} & Section 3, Questions 1 et 2 : MLxtend et Spark sur Bread, Milk\ldots \\
+  \texttt{section3\_benchmark.py} & Section 3, Question 3 (\texttt{figures/s3\_*.png}, environ 3 min 30) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Notre fonction \texttt{frequent\_itemsets} est dans \texttt{apriori.py} et le générateur dans \texttt{generator.py} ; les autres scripts les importent. L'archive contient aussi \texttt{requirements.txt}, les figures dans \texttt{figures/} et le source LaTeX de ce compte rendu : \texttt{rapport.tex} et les fichiers \texttt{section1.tex}, \texttt{section2.tex} et \texttt{section3.tex} qu'il inclut. Les jeux synthétiques sont tirés avec des graines fixes : les transactions et les nombres d'itemsets fréquents affichés sont les mêmes à chaque exécution. Seuls les temps mesurés changent un peu d'une exécution à l'autre, et dépendent bien sûr de la machine.
+
+% ======================================================================
+\input{section1}
+
+% ======================================================================
+\input{section2}
+
+% ======================================================================
+\input{section3}
+
+\end{document}
