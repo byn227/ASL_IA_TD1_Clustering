@@ -1,0 +1,63 @@
+% Section 2 - a inclure dans rapport.tex avec \input{section2}
+% Packages utilises : listings, booktabs, float (memes que le rapport du TD2)
+\section{Exercice 2 : indice de Gini des attributs}
+\label{sec:ex2}
+
+\subsection*{(a) La fonction \texttt{impurity\_split}}
+
+\texttt{impurity\_split(cnt, impurity\_function)} (dans \texttt{impurity.py}) calcule l'impureté d'un split comme la moyenne des impuretés des nœuds fils, pondérée par leur nombre de tuples :
+\[
+I(\textit{split}) = \sum_{j} \frac{N(v_j)}{N} \, I(v_j),
+\]
+où $N(v_j)$ est le nombre de tuples du fils $v_j$ et $N$ le nombre total de tuples. Le script \texttt{ex2.py} l'applique aux deux dictionnaires de l'énoncé avec la fonction \texttt{gini} :
+\begin{lstlisting}
+{'N1': {'C0': 4, 'C1': 3}, 'N2': {'C0': 2, 'C1': 3}} -> 0.4857 (attendu 0.486 : ok)
+{'N1': {'C0': 1, 'C1': 4}, 'N2': {'C0': 5, 'C1': 2}} -> 0.3714
+\end{lstlisting}
+On retrouve 0.486, la valeur de la p161 du livre ($\frac{7}{12} \times 0.490 + \frac{5}{12} \times 0.480$). Pour le second dictionnaire, $\frac{5}{12} \times 0.320 + \frac{7}{12} \times 0.408 = 0.371$ : ce split est meilleur que le premier, car son impureté est plus faible.
+
+\paragraph{Fonctions réutilisables.}
+Comme le demande l'énoncé, un jeu de données est un tuple (noms des attributs, tuples), et la classe est la dernière colonne. Le fichier \texttt{splits.py} contient des fonctions qui prennent en entrée le jeu de données, la mesure d'impureté et l'attribut de split ; elles servent aussi aux exercices~3 et~4 :
+\begin{itemize}
+  \item \texttt{class\_counts} et \texttt{dataset\_impurity} : effectifs des classes et impureté du jeu de données entier ;
+  \item \texttt{split\_counts(dataset, attribute, groups=None)} : répartition des classes dans chaque fils, au format de \texttt{impurity\_split}. Sans \texttt{groups}, c'est un \emph{multiway split} (un fils par valeur) ; avec \texttt{groups=[["Family"], ["Luxury", "Sports"]]}, un fils par groupe de valeurs, par exemple un \emph{binary split} ;
+  \item \texttt{attribute\_impurity} et \texttt{gain} : impureté pondérée des fils, et impureté du parent moins celle des fils ;
+  \item \texttt{binary\_groupings(values)} : toutes les répartitions des valeurs d'un attribut en deux groupes non vides, soit $2^{n-1} - 1$ pour $n$ valeurs ;
+  \item \texttt{continuous\_splits} : tous les splits d'un attribut numérique (exercice~3).
+\end{itemize}
+
+\subsection*{(b) à (f) Indice de Gini du jeu de données et des attributs}
+
+Le jeu de données contient 10 tuples de chaque classe. Le tableau~\ref{tab:ex2} donne, pour chaque split, la répartition des classes dans les fils et l'indice de Gini pondéré, tels que \texttt{ex2.py} les affiche.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l l r}
+\toprule
+Question & Split & Fils (C0, C1) & Gini \\
+\midrule
+(b) & aucun (jeu de données) & (10, 10) & 0.5000 \\
+(c) & \texttt{Customer ID} & 20 fils de 1 tuple & 0.0000 \\
+(d) & \texttt{Gender} & M (6, 4), F (4, 6) & 0.4800 \\
+(e) & \texttt{Car Type}, multiway & Family (1, 3), Sports (8, 0), Luxury (1, 7) & 0.1625 \\
+    & \{Family\} / \{Luxury, Sports\} & (1, 3), (9, 7) & 0.4688 \\
+    & \{Family, Luxury\} / \{Sports\} & (2, 10), (8, 0) & 0.1667 \\
+    & \{Family, Sports\} / \{Luxury\} & (9, 3), (1, 7) & 0.3125 \\
+(f) & \texttt{Shirt Size}, multiway & Small (3, 2), Medium (3, 4), & 0.4914 \\
+    & & Large (2, 2), Extra Large (2, 2) & \\
+\bottomrule
+\end{tabular}
+\caption{Indice de Gini du jeu de données et de chaque split.}
+\label{tab:ex2}
+\end{table}
+
+Pour \texttt{Car Type}, qui a trois valeurs, il y a $2^{3-1} - 1 = 3$ binary splits, générés par \texttt{binary\_groupings}. Le meilleur sépare \texttt{Sports} des deux autres valeurs (0.1667) : c'est presque aussi bon que le multiway split (0.1625), car le fils \texttt{Sports} est pur dans les deux cas. Le pire isole \texttt{Family} (0.4688) : il mélange \texttt{Sports}, presque tout en C0, avec \texttt{Luxury}, presque tout en C1.
+
+\subsection*{(g) Meilleur attribut}
+
+Parmi \texttt{Gender} (0.4800), \texttt{Car Type} (0.1625) et \texttt{Shirt Size} (0.4914), le meilleur est \textbf{\texttt{Car Type}}, qui a le plus petit indice de Gini, donc le plus grand gain par rapport au jeu de données (0.5). \texttt{Gender} et \texttt{Shirt Size} ne réduisent presque pas l'impureté : leurs fils ont des proportions de classes proches de celles du jeu de données.
+
+\subsection*{(h) Pourquoi ne pas utiliser \texttt{Customer ID}}
+
+\texttt{Customer ID} a le plus petit indice de Gini possible (0) parce que chaque valeur ne correspond qu'à un seul tuple : chaque fils est pur. Mais ce split n'apprend rien : il ne fait que mémoriser les tuples d'entraînement. Un nouveau client a un identifiant qui n'apparaît pas dans les données, et l'arbre ne peut donc pas le classer. L'attribut n'a aucun pouvoir de prédiction. C'est le défaut des mesures d'impureté pour les attributs qui ont beaucoup de valeurs distinctes : elles favorisent les splits avec beaucoup de petits fils purs. Le livre propose d'utiliser le \emph{gain ratio}, qui pénalise ces splits, ou de se limiter aux binary splits.

@@ -1,0 +1,38 @@
+% Section 1 - a inclure dans rapport.tex avec \input{section1}
+% Packages utilises : listings, booktabs, graphicx, float (memes que le rapport du TD2)
+\section{Exercice 1 : mesures d'impureté}
+\label{sec:ex1}
+
+\subsection*{(a) Les trois fonctions}
+
+Les fonctions sont dans \texttt{impurity.py} et n'utilisent que \texttt{from math import log}. Chacune prend une liste de probabilités $p_1, \ldots, p_c$ (pas forcément binaire) de somme 1 et applique les formules de la p158 du livre :
+\[
+\textit{Entropy} = -\sum_{i} p_i \log_2 p_i, \qquad
+\textit{Gini} = 1 - \sum_{i} p_i^2, \qquad
+\textit{Classification error} = 1 - \max_i p_i .
+\]
+Pour l'entropie, on utilise \texttt{log(p, 2)} et on ignore les probabilités nulles : c'est la convention $0 \log_2 0 = 0$ du livre, sans laquelle \texttt{log(0)} lèverait une erreur. Le même fichier contient \texttt{probabilities}, qui passe des effectifs d'un nœud (\texttt{\{"C0": 4, "C1": 3\}}) à ses probabilités, et \texttt{impurity\_split}, utilisée à partir de l'exercice~2.
+
+\subsection*{(b) Exemples de la p159}
+
+Le script \texttt{ex1.py} calcule les trois mesures pour les probabilités des nœuds $N_1$, $N_2$ et $N_3$ du livre et les compare aux valeurs du livre, arrondies à trois décimales :
+\begin{lstlisting}
+probabilites              Entropie            Gini          Erreur
+[0.0, 1.0]               0.0000 ok       0.0000 ok       0.0000 ok
+[0.1667, 0.8333]         0.6501 ok       0.2778 ok       0.1667 ok
+[0.5, 0.5]               1.0000 ok       0.5000 ok       0.5000 ok
+\end{lstlisting}
+Les neuf valeurs sont identiques à celles du livre : 0, 0.650, 1 pour l'entropie, 0, 0.278, 0.5 pour Gini et 0, 0.167, 0.5 pour l'erreur de classification.
+
+\subsection*{(c) Reproduction de la Fig. 4.13}
+
+\texttt{ex1.py} trace les trois mesures pour un problème binaire, en fonction de la probabilité $p$ de la première classe ($p$ varie de 0 à 1 par pas de 0.001, et les probabilités sont $[p, 1-p]$). La figure~\ref{fig:ex1} est identique à la Fig. 4.13 du livre et à la Fig.~1 de l'énoncé.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{ex1_impurete.png}
+  \caption{Comparaison des mesures d'impureté pour un problème de classification binaire.}
+  \label{fig:ex1}
+\end{figure}
+
+Les trois mesures valent 0 quand le nœud est pur ($p = 0$ ou $p = 1$) et sont maximales quand les deux classes sont également représentées ($p = 0.5$) : 1 pour l'entropie, 0.5 pour Gini et l'erreur de classification. Elles sont symétriques autour de $p = 0.5$. L'entropie et Gini sont des courbes concaves et régulières, alors que l'erreur de classification est linéaire par morceaux : elle ne tient compte que de la classe majoritaire, et elle est donc moins sensible aux changements de répartition des classes dans un nœud.

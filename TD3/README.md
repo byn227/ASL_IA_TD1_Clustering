@@ -47,6 +47,7 @@ def split_counts(dataset, attribute, groups=None) -> dict
 def attribute_impurity(dataset, attribute, impurity_function, groups=None) -> float
 def gain(dataset, attribute, impurity_function, groups=None) -> float
 #   impurete du parent - impurete ponderee des fils (gain d'information si entropy)
+def attribute_values(dataset, attribute) -> list      # valeurs distinctes, triees
 def binary_groupings(values) -> list                  # toutes les partitions en 2 groupes non vides
 def continuous_splits(dataset, attribute, impurity_function) -> list
 #   pour un attribut numerique : [(seuil, impurete, gain), ...] pour chaque split "<= seuil" possible
@@ -74,13 +75,17 @@ Depuis le dossier `TD3/`, venv activé (`source ../venv-bigdata/bin/activate`, l
 
 ### Personne A — NGUYEN Vinh Tri : fonctions d'impureté et de split (ex. 1 à 3)
 
-- [ ] `impurity.py` : `entropy`, `gini`, `classificationError`, `impurity_split`
-- [ ] `ex1.py` : tests p159 (`[0.0, 1.0]`, `[0.1667, 0.8333]`, `[0.5, 0.5]`) et Fig. 4.13 → `figures/ex1_impurete.png`
-- [ ] `datasets.py` : les jeux de données des exercices 2, 3 et 4
-- [ ] `splits.py` : fonctions de l'interface ci-dessus (multiway, binary, attribut continu)
-- [ ] `ex2.py` : 2a (0.486 attendu, + 2e dictionnaire) puis 2b à 2h, avec toutes les combinaisons de binary splits de `Car Type`
-- [ ] `ex3.py` : 3a à 3f, avec le tableau de tous les splits possibles de `a3`
-- [ ] Compte rendu : `rapport/section1.tex`, `section2.tex`, `section3.tex` (dont les réponses rédigées à 2g et 2h)
+- [x] `impurity.py` : `entropy`, `gini`, `classificationError`, `impurity_split`
+- [x] `ex1.py` : tests p159 (`[0.0, 1.0]`, `[0.1667, 0.8333]`, `[0.5, 0.5]`) et Fig. 4.13 → `figures/ex1_impurete.png`
+  → **les 9 valeurs sont identiques au livre**
+- [x] `datasets.py` : les jeux de données des exercices 2, 3 et 4
+- [x] `splits.py` : fonctions de l'interface ci-dessus (multiway, binary, attribut continu)
+- [x] `ex2.py` : 2a (0.486 ok ; 2e dictionnaire 0.371) puis 2b à 2g → meilleur attribut `Car Type` (0.1625)
+- [x] `ex3.py` : 3a à 3f → meilleur split `a1` pour les trois mesures ; meilleur split de `a3` : `a3 <= 2.0` (gain 0.1427)
+- [x] Compte rendu : `rapport/section1.tex`, `section2.tex`, `section3.tex` (compilation testée avec le préambule du TD2)
+
+Pour l'exercice 4 (B) : les fonctions marchent déjà sur `EX4`, par exemple
+`gain(EX4, "A", entropy)` = 0.2813 et `gain(EX4, "A", gini)` = 0.1371.
 
 ### Personne B — NGUYEN Dinh Huy : exercices 4 à 6 et rendu
 

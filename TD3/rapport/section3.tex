@@ -1,0 +1,80 @@
+% Section 3 - a inclure dans rapport.tex avec \input{section3}
+% Packages utilises : listings, booktabs, float (memes que le rapport du TD2)
+\section{Exercice 3 : entropie et gain d'information}
+\label{sec:ex3}
+
+Le script \texttt{ex3.py} réutilise les fonctions de l'exercice~2 avec la fonction \texttt{entropy}. Le gain d'information d'un split est l'entropie du parent moins l'entropie pondérée des fils :
+\[
+\Delta_{\textit{info}} = \textit{Entropy}(\textit{parent}) - \sum_{j} \frac{N(v_j)}{N} \, \textit{Entropy}(v_j).
+\]
+
+\subsection*{(a) Entropie du jeu de données}
+
+Le jeu de données contient 4 tuples \texttt{+} et 5 tuples \texttt{-} : son entropie est $-\frac{4}{9}\log_2\frac{4}{9} - \frac{5}{9}\log_2\frac{5}{9} = 0.9911$.
+
+\subsection*{(b) Attributs \texttt{a1} et \texttt{a2}}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l l r r}
+\toprule
+Attribut & Fils T (+, $-$) & Fils F (+, $-$) & Entropie des fils & Gain \\
+\midrule
+\texttt{a1} & (3, 1) & (1, 4) & 0.7616 & 0.2294 \\
+\texttt{a2} & (2, 3) & (2, 2) & 0.9839 & 0.0072 \\
+\bottomrule
+\end{tabular}
+\caption{Entropie et gain d'information de \texttt{a1} et \texttt{a2}.}
+\label{tab:ex3-a1a2}
+\end{table}
+
+\texttt{a1} sépare assez bien les classes (le fils T contient surtout des \texttt{+}, le fils F surtout des \texttt{-}). \texttt{a2} ne les sépare presque pas : ses fils ont à peu près les proportions du jeu de données, et son gain est quasi nul.
+
+\subsection*{(c) Attribut continu \texttt{a3}}
+
+Pour un attribut numérique, on considère les splits binaires $a_3 \leq s$. La fonction \texttt{continuous\_splits} trie les valeurs distinctes de \texttt{a3} (1, 3, 4, 5, 6, 7, 8) et prend comme seuils les milieux entre deux valeurs consécutives : tout seuil entre deux valeurs consécutives donne la même partition des tuples, il y a donc 6 splits possibles. Les seuils en dehors de l'intervalle des valeurs donnent un fils vide et ne séparent rien.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{r r r r r}
+\toprule
+Seuil $s$ & Fils $\leq s$ (+, $-$) & Fils $> s$ (+, $-$) & Entropie des fils & Gain \\
+\midrule
+2.0 & (1, 0) & (3, 5) & 0.8484 & \textbf{0.1427} \\
+3.5 & (1, 1) & (3, 4) & 0.9885 & 0.0026 \\
+4.5 & (2, 1) & (2, 4) & 0.9183 & 0.0728 \\
+5.5 & (2, 3) & (2, 2) & 0.9839 & 0.0072 \\
+6.5 & (3, 3) & (1, 2) & 0.9728 & 0.0183 \\
+7.5 & (4, 4) & (0, 1) & 0.8889 & 0.1022 \\
+\bottomrule
+\end{tabular}
+\caption{Tous les splits possibles de \texttt{a3}.}
+\label{tab:ex3-a3}
+\end{table}
+
+Le meilleur split de \texttt{a3} est $a_3 \leq 2.0$, avec un gain de 0.1427 : il isole le seul tuple de valeur 1.0, qui est \texttt{+}.
+
+\subsection*{(d) Meilleur split d'après le gain d'information}
+
+Le meilleur split est \textbf{\texttt{a1}} (gain 0.2294), devant $a_3 \leq 2.0$ (0.1427) et \texttt{a2} (0.0072).
+
+\subsection*{(e) et (f) Meilleur split entre \texttt{a1} et \texttt{a2} d'après l'erreur de classification et l'indice de Gini}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r}
+\toprule
+Attribut & Erreur de classification des fils & Gini des fils \\
+\midrule
+\texttt{a1} & \textbf{0.2222} & \textbf{0.3444} \\
+\texttt{a2} & 0.4444 & 0.4889 \\
+\bottomrule
+\end{tabular}
+\caption{Erreur de classification et indice de Gini pondérés des fils de \texttt{a1} et \texttt{a2}.}
+\label{tab:ex3-err-gini}
+\end{table}
+
+Avec l'erreur de classification, \texttt{a1} fait 2 erreurs sur 9 tuples (1 dans chaque fils), contre 4 sur 9 pour \texttt{a2} : le meilleur split est \textbf{\texttt{a1}}. Avec l'indice de Gini, \texttt{a1} est aussi le meilleur (0.3444 contre 0.4889). Sur ce jeu de données, les trois mesures (entropie, erreur de classification et Gini) choisissent donc le même attribut. Ce n'est pas toujours le cas : l'exercice~4 montre un jeu de données où l'entropie et Gini ne choisissent pas le même attribut.
