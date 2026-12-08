@@ -1,0 +1,136 @@
+# TD3 - Classification (arbres de décision)
+
+NGUYEN Dinh Huy, NGUYEN Vinh Tri
+
+Énoncé : [`td-classification.pdf`](td-classification.pdf). Consignes de rendu identiques aux TD précédents :
+archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`, code qui fonctionne sous Unix, compte rendu PDF en LaTeX (Word interdit).
+
+**Python standard uniquement**, sauf `matplotlib` (exercice 1c) et `scikit-learn` (exercice 6), autorisés par l'énoncé.
+
+## Vue d'ensemble du sujet
+
+| Ex. | Contenu | Dépend de | Responsable |
+|---|---|---|---|
+| 1 | `entropy`, `gini`, `classificationError` ; tests p159 ; reproduire Fig. 4.13 | — | A |
+| 2 | `impurity_split(cnt, impurity_function)` ; fonctions sur un jeu de données ; Gini de chaque attribut (multiway et binary splits) | 1 | A |
+| 3 | Entropie, gain d'information, attribut continu `a3` (tous les splits), comparaison erreur / Gini | 1, 2 | A |
+| 4 | Entropie et gain, Gini et gain de Gini sur A et B ; les deux critères peuvent-ils choisir des attributs différents ? | 1, 2 | B |
+| 5 | MDL : fonction `Cost(tree)`, encodage des deux arbres de la Fig. 2, discussion selon `n` | — | B |
+| 6 | Jeu de données parité (16 tuples), `DecisionTreeClassifier`, limites sur le type de données, variations entre générations | — | B |
+
+Ordre conseillé : A livre d'abord `impurity.py` et `splits.py` (même incomplets, avec les signatures ci-dessous),
+B commence par les exercices 5 et 6, qui ne dépendent de rien, puis fait l'exercice 4 avec les fonctions de A.
+
+## Interface commune
+
+À fixer **avant** de coder, pour que B puisse travailler en parallèle.
+
+```python
+# impurity.py (A) - exercice 1
+def entropy(probs) -> float              # log en base 2 ; 0 * log(0) = 0
+def gini(probs) -> float
+def classificationError(probs) -> float
+#   probs : liste de probabilites (pas forcement binaire) de somme 1
+
+def impurity_split(cnt, impurity_function) -> float   # exercice 2a
+#   cnt = {"N1": {"C0": 4, "C1": 3}, "N2": {"C0": 2, "C1": 3}}
+#   moyenne des impuretes des noeuds fils, ponderee par leur nombre de tuples
+
+# splits.py (A) - exercices 2 a 4
+# Un jeu de donnees est un tuple (noms_attributs, tuples) ; la classe est la DERNIERE colonne.
+def class_counts(dataset) -> dict                     # {"C0": 10, "C1": 10}
+def dataset_impurity(dataset, impurity_function) -> float
+def split_counts(dataset, attribute, groups=None) -> dict
+#   renvoie un cnt au format de impurity_split
+#   groups=None : multiway split (une branche par valeur)
+#   groups=[["Family"], ["Sports", "Luxury"]] : binary split (une branche par groupe de valeurs)
+def attribute_impurity(dataset, attribute, impurity_function, groups=None) -> float
+def gain(dataset, attribute, impurity_function, groups=None) -> float
+#   impurete du parent - impurete ponderee des fils (gain d'information si entropy)
+def binary_groupings(values) -> list                  # toutes les partitions en 2 groupes non vides
+def continuous_splits(dataset, attribute, impurity_function) -> list
+#   pour un attribut numerique : [(seuil, impurete, gain), ...] pour chaque split "<= seuil" possible
+
+# datasets.py (A) - les jeux de donnees de l'enonce, recopies tels quels
+CUSTOMERS   # exercice 2
+EX3         # exercice 3 (a3 est un float)
+EX4         # exercice 4
+```
+
+## Exécution (prévue)
+
+Depuis le dossier `TD3/`, venv activé (`source ../venv-bigdata/bin/activate`, le même qu'au TD2) :
+
+| Commande | Contenu | Responsable |
+|---|---|---|
+| `python3 ex1.py` | 1b : comparaison avec les valeurs p159 ; 1c : `figures/ex1_impurete.png` | A |
+| `python3 ex2.py` | 2a à 2h | A |
+| `python3 ex3.py` | 3a à 3f | A |
+| `python3 ex4.py` | 4a à 4c | B |
+| `python3 ex5_mdl.py` | 5a et 5b | B |
+| `python3 ex6_sklearn.py` | 6a à 6c, figures `figures/ex6_*.png` | B |
+
+## Répartition du travail
+
+### Personne A — NGUYEN Vinh Tri : fonctions d'impureté et de split (ex. 1 à 3)
+
+- [ ] `impurity.py` : `entropy`, `gini`, `classificationError`, `impurity_split`
+- [ ] `ex1.py` : tests p159 (`[0.0, 1.0]`, `[0.1667, 0.8333]`, `[0.5, 0.5]`) et Fig. 4.13 → `figures/ex1_impurete.png`
+- [ ] `datasets.py` : les jeux de données des exercices 2, 3 et 4
+- [ ] `splits.py` : fonctions de l'interface ci-dessus (multiway, binary, attribut continu)
+- [ ] `ex2.py` : 2a (0.486 attendu, + 2e dictionnaire) puis 2b à 2h, avec toutes les combinaisons de binary splits de `Car Type`
+- [ ] `ex3.py` : 3a à 3f, avec le tableau de tous les splits possibles de `a3`
+- [ ] Compte rendu : `rapport/section1.tex`, `section2.tex`, `section3.tex` (dont les réponses rédigées à 2g et 2h)
+
+### Personne B — NGUYEN Dinh Huy : exercices 4 à 6 et rendu
+
+- [ ] `ex5_mdl.py` : `cost_tree(tree, m, k)` avec l'encodage de l'énoncé (feuille = nom de classe, nœud interne = liste
+  de ses fils) ; encodage proposé pour l'arbre de droite ; `cost_data(errors, n)` ; discussion de 5b selon `n`
+- [ ] `ex6_sklearn.py` : générer la parité de 4 booléens (16 tuples), encoder pour `fit`, générer et sauvegarder plusieurs
+  arbres (`tree.plot_tree`), avec `criterion="gini"` / `"entropy"` et avec / sans `random_state`
+- [ ] `ex4.py` : 4a à 4c avec les fonctions de A (`gain(..., entropy)`, `gain(..., gini)`)
+- [ ] Compte rendu : `rapport/section4.tex`, `section5.tex`, `section6.tex`, et `rapport/rapport.tex` (modèle du TD2 :
+  installation, tableau des scripts, `\input{section1}`…)
+- [ ] `requirements.txt` (`matplotlib`, `scikit-learn`), archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
+  (sans `__pycache__/` ni l'énoncé, fins de ligne LF comme au TD2)
+
+### Ensemble, à la fin
+
+- [ ] Relire tout le compte rendu et vérifier que chaque chiffre cité est celui qu'affichent les scripts
+- [ ] Relancer tous les scripts depuis l'archive décompressée, sous Linux
+
+## Remarques techniques
+
+- **Entropie** : `from math import log`, base 2 avec `log(p, 2)`. Les probabilités nulles doivent être ignorées
+  (0 · log 0 = 0), sinon `log(0)` lève une erreur. Mêmes valeurs attendues que p159 du livre : entropie 0, 0.650, 1 ;
+  Gini 0, 0.278, 0.5 ; erreur 0, 0.167, 0.5.
+- **`impurity_split`** : chaque fils a un poids `n_fils / n_total` ; vérifier 0.486 sur l'exemple de l'énoncé.
+- **Binary splits de `Car Type`** (2e) : 3 valeurs → 3 regroupements en 2 groupes. Générer les regroupements par
+  programme (`binary_groupings`) plutôt qu'à la main, pour les réutiliser ailleurs.
+- **Attribut continu `a3`** (3c) : trier les valeurs distinctes et tester chaque seuil `a3 <= v` (ou le milieu entre
+  deux valeurs consécutives) ; afficher un tableau seuil / entropie / gain.
+- **Gain** : même formule pour les trois mesures, `impureté(parent) - impurité_pondérée(fils)`. Le gain
+  d'information est le cas `entropy` ; le « gain de l'indice de Gini » (4b) est le cas `gini`.
+- **Customer ID** (2h) : un tuple par valeur → Gini nul, mais aucune capacité de généralisation (chaque nouvel
+  identifiant est inconnu) ; c'est le problème des attributs à très nombreuses valeurs (cf. gain ratio).
+- **MDL** (5) : m = 16 attributs → ⌈log2 16⌉ bits par nœud interne ; k = 3 classes → ⌈log2 3⌉ bits par feuille ;
+  `from math import log, ceil`. Encodage suggéré pour l'arbre de droite : `[["C1", ["C1", "C2"]], ["C2", "C3"]]`.
+- **scikit-learn** (6) : `fit` n'accepte que des nombres (encoder T/F en 1/0). Sur la parité, tous les attributs ont
+  un gain nul à la racine : à égalité, sklearn choisit l'attribut au hasard, d'où des arbres différents d'une
+  exécution à l'autre si `random_state` n'est pas fixé.
+- Mêmes conventions qu'au TD2 : un script par exercice qui affiche les résultats, figures dans `figures/`,
+  compte rendu dans `rapport/`, chaque chiffre du compte rendu doit être produit par un script.
+
+## Arborescence
+
+```
+TD3/
+├── impurity.py         # A
+├── splits.py           # A
+├── datasets.py         # A
+├── ex1.py, ex2.py, ex3.py           # A
+├── ex4.py, ex5_mdl.py, ex6_sklearn.py   # B
+├── figures/            # ex1_*.png (A), ex6_*.png (B)
+├── rapport/            # section1-3.tex (A), rapport.tex + section4-6.tex (B)
+└── requirements.txt    # B
+```
