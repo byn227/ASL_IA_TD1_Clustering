@@ -1,40 +1,40 @@
-#!/usr/bin/env python3
-"""Exercices 1a et 2a : mesures d'impurete (formules p158 du livre).
-
-Chaque mesure prend une liste de probabilites (pas forcement binaire) dont la
-somme vaut 1.
-"""
 from math import log
 
 
 def entropy(probs):
-    """Entropie en bits : - somme p log2 p, avec la convention 0 log 0 = 0."""
-    s = sum(p * log(p, 2) for p in probs if p > 0)
-    return -s if s else 0.0  # evite d'afficher -0.0 pour un noeud pur
+    s = 0
+    for p in probs:
+        if p > 0:  # 0 log 0 = 0
+            s -= p * log(p, 2)
+    return s + 0.0  # pour ne pas afficher -0.0
 
 
 def gini(probs):
-    """Indice de Gini : 1 - somme p^2."""
-    return 1 - sum(p * p for p in probs)
+    return 1 - sum(p ** 2 for p in probs)
 
 
 def classificationError(probs):
-    """Erreur de classification : 1 - max p."""
     return 1 - max(probs)
 
 
+NOMS = {entropy: "entropie", gini: "Gini", classificationError: "erreur"}
+
+
 def probabilities(counts):
-    """{"C0": 4, "C1": 3} -> [4/7, 3/7]."""
+    # {"C0": 4, "C1": 3} -> [4/7, 3/7]
     total = sum(counts.values())
     return [c / total for c in counts.values()]
 
 
-def impurity_split(cnt, impurity_function):
-    """Impurete d'un split : moyenne des impuretes des noeuds fils,
-    ponderee par leur nombre de tuples.
+def node_impurity(counts, impurity_function):
+    return impurity_function(probabilities(counts))
 
-    cnt = {"N1": {"C0": 4, "C1": 3}, "N2": {"C0": 2, "C1": 3}}
-    """
+
+def impurity_split(cnt, impurity_function):
+    # moyenne des impuretes des fils, ponderee par le nb de tuples
+    # cnt = {"N1": {"C0": 4, "C1": 3}, "N2": {"C0": 2, "C1": 3}}
     n = sum(sum(fils.values()) for fils in cnt.values())
-    return sum(sum(fils.values()) / n * impurity_function(probabilities(fils))
-               for fils in cnt.values())
+    res = 0
+    for fils in cnt.values():
+        res += sum(fils.values()) / n * node_impurity(fils, impurity_function)
+    return res

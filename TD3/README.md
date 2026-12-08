@@ -56,6 +56,16 @@ def continuous_splits(dataset, attribute, impurity_function) -> list
 CUSTOMERS   # exercice 2
 EX3         # exercice 3 (a3 est un float)
 EX4         # exercice 4
+
+# affichage.py (A) - affichage commun aux scripts ex*.py
+def titre(texte)                                      # "### 4a : ..."
+def statut(valeur, attendu, decimales=3) -> str       # "ok" ou "ERREUR"
+def afficher_split(dataset, attribut, mesure, groups=None) -> float
+#   classes de chaque fils puis impurete ponderee (renvoyee)
+def afficher_classement(scores, plus_grand=False) -> str
+#   tableau trie + "-> meilleur" ; plus_grand=True pour un gain
+def comparer_attributs(dataset, attributs, mesure) -> str
+#   afficher_split pour chaque attribut, puis le meilleur (plus petite impurete)
 ```
 
 ## Exécution (prévue)
@@ -133,6 +143,7 @@ TD3/
 ├── impurity.py         # A
 ├── splits.py           # A
 ├── datasets.py         # A
+├── affichage.py        # A : affichage commun aux ex*.py
 ├── ex1.py, ex2.py, ex3.py           # A
 ├── ex4.py, ex5_mdl.py, ex6_sklearn.py   # B
 ├── figures/            # ex1_*.png (A), ex6_*.png (B)

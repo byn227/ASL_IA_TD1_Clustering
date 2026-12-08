@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""
-"""
+# Exercice 1 : tests p159 du livre et Fig. 4.13
 import os
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from impurity import classificationError, entropy, gini
+from affichage import statut, titre
+from impurity import NOMS, classificationError, entropy, gini
 
 FIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
 
-MESURES = [("Entropie", entropy), ("Gini", gini), ("Erreur", classificationError)]
+MESURES = [entropy, gini, classificationError]
 
-# p159 du livre : noeuds N1 (0, 6), N2 (1, 5), N3 (3, 3)
+# valeurs du livre p159 (noeuds N1, N2, N3) : entropie, gini, erreur
 ATTENDU = {
     (0.0, 1.0): (0.0, 0.0, 0.0),
     (0.1667, 0.8333): (0.650, 0.278, 0.167),
@@ -22,19 +22,27 @@ ATTENDU = {
 
 
 def question_b():
-    print("### 1b : exemples p159 (valeurs du livre arrondies a 3 decimales)\n")
-    print(f"{'probabilites':<18}" + "".join(f"{nom:>16}" for nom, _ in MESURES))
+    titre("1b : exemples p159 (valeurs du livre arrondies a 3 decimales)")
+    entete = f"{'probabilites':<18}"
+    for f in MESURES:
+        entete += f"{NOMS[f].capitalize():>16}"
+    print(entete)
+
     tout_ok = True
     for probs, attendus in ATTENDU.items():
-        cases = []
-        for (_, f), attendu in zip(MESURES, attendus):
-            valeur = f(list(probs))
-            ok = round(valeur, 3) == attendu
-            tout_ok &= ok
-            cases.append(f"{valeur:.4f} {'ok' if ok else 'ERREUR'}")
-        print(f"{str(list(probs)):<18}" + "".join(f"{c:>16}" for c in cases))
-    print("\n-->", "identique au livre" if tout_ok else "DIFFERENT du livre")
-    return tout_ok
+        ligne = f"{str(list(probs)):<18}"
+        for f, attendu in zip(MESURES, attendus):
+            v = f(list(probs))
+            s = statut(v, attendu)
+            if s != "ok":
+                tout_ok = False
+            ligne += f"{v:.4f} {s}".rjust(16)
+        print(ligne)
+
+    if tout_ok:
+        print("\n--> identique au livre")
+    else:
+        print("\n--> DIFFERENT du livre")
 
 
 def question_c():
@@ -52,7 +60,7 @@ def question_c():
     chemin = os.path.join(FIG_DIR, "ex1_impurete.png")
     plt.savefig(chemin, dpi=150)
     plt.close()
-    print(f"\n### 1c : figure -> {chemin}")
+    titre("1c : figure -> " + chemin)
 
 
 if __name__ == "__main__":
