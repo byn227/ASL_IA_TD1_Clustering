@@ -2,7 +2,7 @@
 # dataset = (noms des attributs, tuples), la classe est la derniere colonne
 from itertools import combinations
 
-from impurity import impurity_split, node_impurity
+from impurity import entropy, impurity_split, node_impurity
 
 
 def compter(dataset, cle):
@@ -52,6 +52,19 @@ def gain(dataset, attribute, impurity_function, groups=None):
     # avec entropy = gain d'information, avec gini = gain de Gini
     return (dataset_impurity(dataset, impurity_function)
             - attribute_impurity(dataset, attribute, impurity_function, groups))
+
+
+def split_info(dataset, attribute, groups=None):
+    # SplitInfo du livre (gain ratio) : entropie de la repartition des tuples dans les fils,
+    # grande quand le split cree beaucoup de petits fils
+    cnt = split_counts(dataset, attribute, groups)
+    tailles = {fils: sum(classes.values()) for fils, classes in cnt.items()}
+    return node_impurity(tailles, entropy)
+
+
+def gain_ratio(dataset, attribute, groups=None):
+    # gain d'information divise par SplitInfo (penalise les attributs a beaucoup de valeurs)
+    return gain(dataset, attribute, entropy, groups) / split_info(dataset, attribute, groups)
 
 
 def binary_groupings(values):

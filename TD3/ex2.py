@@ -2,9 +2,9 @@
 # Exercice 2 : impurity_split et Gini des attributs de CUSTOMERS
 from affichage import afficher_classement, afficher_split, statut, titre
 from datasets import CUSTOMERS
-from impurity import gini, impurity_split
+from impurity import entropy, gini, impurity_split
 from splits import (attribute_impurity, attribute_values, binary_groupings,
-                    class_counts, dataset_impurity)
+                    class_counts, dataset_impurity, gain, gain_ratio, split_info)
 
 
 def question_a():
@@ -53,6 +53,19 @@ def question_g():
     afficher_classement(scores)
 
 
+def question_h():
+    titre("2h : Customer ID, gain d'information et gain ratio (gain / SplitInfo)")
+    attributs = ["Customer ID", "Gender", "Car Type", "Shirt Size"]
+    print(f"  {'attribut':<12} {'gain':>7} {'SplitInfo':>10} {'gain ratio':>11}")
+    gains, ratios = {}, {}
+    for a in attributs:
+        gains[a] = gain(CUSTOMERS, a, entropy)
+        ratios[a] = gain_ratio(CUSTOMERS, a)
+        print(f"  {a:<12} {gains[a]:>7.4f} {split_info(CUSTOMERS, a):>10.4f} {ratios[a]:>11.4f}")
+    print(f"  -> meilleur d'apres le gain : {max(gains, key=gains.get)}")
+    print(f"  -> meilleur d'apres le gain ratio : {max(ratios, key=ratios.get)}")
+
+
 if __name__ == "__main__":
     question_a()
     question_b()
@@ -61,3 +74,4 @@ if __name__ == "__main__":
     question_e()
     question_f()
     question_g()
+    question_h()

@@ -3,6 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
+\frenchsetup{StandardItemLabels=true} % puces rondes au lieu des tirets longs
 \usepackage{lmodern}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath}
@@ -59,8 +60,8 @@ Nous avons utilisé Python 3.14, Matplotlib 3.11 et Scikit-Learn 1.9.
   \toprule
   Script & Contenu \\
   \midrule
-  \texttt{ex1.py} & Exercice 1 : tests p159 et Fig.~4.13 (\texttt{figures/ex1\_impurete.png}) \\
-  \texttt{ex2.py} & Exercice 2 : \texttt{impurity\_split} et indice de Gini des attributs \\
+  \texttt{ex1.py} & Exercice 1 : tests (3 et 4 classes, p159), Fig.~4.13 (\texttt{figures/ex1\_*.png}) \\
+  \texttt{ex2.py} & Exercice 2 : \texttt{impurity\_split}, indice de Gini des attributs et gain ratio \\
   \texttt{ex3.py} & Exercice 3 : entropie, gain d'information, attribut continu \texttt{a3} \\
   \texttt{ex4.py} & Exercice 4 : gain d'information et gain de Gini de \texttt{A} et \texttt{B} \\
   \texttt{ex5\_mdl.py} & Exercice 5 : \texttt{Cost(tree)} et comparaison MDL selon $n$ \\
@@ -93,5 +94,15 @@ Les mesures d'impureté sont dans \texttt{impurity.py}, les fonctions de split d
 \addcontentsline{toc}{section}{Conclusion}
 
 Nous avons écrit les mesures d'impureté et les fonctions de split en Python standard, et les avons réutilisées pour les exercices~2 à~4. Les résultats montrent que le choix du critère compte : un attribut comme \texttt{Customer ID} a une impureté nulle mais n'est pas utile, et l'entropie et Gini ne choisissent pas toujours le même attribut. Avec MDL, le meilleur arbre dépend de $n$. Enfin, la fonction parité est un cas difficile pour un arbre de décision : il faut tester les quatre attributs.
+
+\paragraph{Difficultés rencontrées.} Comme le demande l'énoncé, nous avons gardé une implémentation simple, ce qui nous a fait rencontrer des difficultés que les bibliothèques cachent :
+\begin{itemize}
+  \item \textbf{Cas limites des formules.} \texttt{log(0)} lève une erreur : il faut appliquer la convention $0 \log_2 0 = 0$ pour l'entropie d'un nœud pur (section~\ref{sec:ex1}).
+  \item \textbf{Nombre de binary splits.} Un attribut nominal à $k$ valeurs a $2^{k-1} - 1$ binary splits possibles. Nous les générons par programme, mais ce nombre explose quand $k$ grandit (section~\ref{sec:ex2}).
+  \item \textbf{Attributs numériques.} Tester chaque seuil en recomptant tous les tuples coûte $O(n k)$. Trier les tuples une fois, puis mettre à jour les effectifs des deux fils, ramène le coût à $O(n \log n)$ (section~\ref{sec:ex3}).
+  \item \textbf{Attributs à beaucoup de valeurs.} Une mesure d'impureté seule choisit \texttt{Customer ID}. Il faut une correction comme le gain ratio (section~\ref{sec:ex2}).
+  \item \textbf{Ex-aequo et reproductibilité.} Quand plusieurs splits ont le même gain, le choix dépend d'un ordre aléatoire : sur la parité, Scikit-Learn peut donner un arbre différent d'une exécution à l'autre si \texttt{random\_state} n'est pas fixé (section~\ref{sec:ex6}).
+  \item \textbf{Type des données.} Scikit-Learn n'accepte que des nombres : il faut encoder les attributs nominaux, et on perd les multiway splits (section~\ref{sec:ex6}).
+\end{itemize}
 
 \end{document}
