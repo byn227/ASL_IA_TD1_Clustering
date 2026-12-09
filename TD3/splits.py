@@ -66,19 +66,26 @@ def binary_groupings(values):
     return res
 
 
-def threshold_counts(dataset, attribute, seuil):
-    i = dataset[0].index(attribute)
-    return compter(dataset, lambda t: "<=" if t[i] <= seuil else ">")
-
-
 def continuous_splits(dataset, attribute, impurity_function):
     # splits "attribut <= seuil", seuil = milieu de 2 valeurs consecutives
     # renvoie [(seuil, impurete des fils, gain), ...]
-    vals = attribute_values(dataset, attribute)
-    parent = dataset_impurity(dataset, impurity_function)
+    #
+    # On trie les tuples une seule fois (n log n), puis on les fait passer un
+    # par un du fils droit au fils gauche en mettant a jour les effectifs :
+    # chaque seuil coute O(nb de classes) au lieu de recompter les n tuples.
+    i = dataset[0].index(attribute)
+    tuples = sorted(dataset[1], key=lambda t: t[i])
+    gauche = {}
+    droite = class_counts(dataset)
+    parent = node_impurity(droite, impurity_function)
     res = []
-    for k in range(len(vals) - 1):
-        seuil = (vals[k] + vals[k + 1]) / 2
-        imp = impurity_split(threshold_counts(dataset, attribute, seuil), impurity_function)
-        res.append((seuil, imp, parent - imp))
+    for k in range(len(tuples) - 1):
+        c = tuples[k][-1]
+        gauche[c] = gauche.get(c, 0) + 1
+        droite[c] -= 1
+        a, b = tuples[k][i], tuples[k + 1][i]
+        if a == b:  # meme valeur : pas de seuil entre les deux
+            continue
+        imp = impurity_split({"<=": gauche, ">": droite}, impurity_function)
+        res.append(((a + b) / 2, imp, parent - imp))
     return res

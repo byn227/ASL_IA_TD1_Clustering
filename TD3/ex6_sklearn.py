@@ -41,6 +41,23 @@ def decrire(clf, X, y):
             f"{clf.get_n_leaves()} feuilles, precision {clf.score(X, y):.2f}")
 
 
+def niveaux(clf):
+    """Attributs testes a chaque niveau de l'arbre, de gauche a droite (parcours en largeur)."""
+    t = clf.tree_
+    res = []
+    noeuds = [0]
+    while noeuds:
+        niveau, suivants = [], []
+        for n in noeuds:
+            if t.feature[n] >= 0:  # -2 pour une feuille
+                niveau.append(ATTRIBUTS[t.feature[n]])
+                suivants += [t.children_left[n], t.children_right[n]]
+        if niveau:
+            res.append(niveau)
+        noeuds = suivants
+    return res
+
+
 def sauver(clf, fichier):
     plt.figure(figsize=(24, 8))
     tree.plot_tree(clf, feature_names=ATTRIBUTS, class_names=["0", "1"], fontsize=7)
@@ -76,6 +93,14 @@ if __name__ == "__main__":
         arbres_gini[rs] = clf
         print(f"    random_state={rs} : {decrire(clf, X, y)}")
         sauver(clf, f"ex6_gini_rs{rs}.png")
+
+    print("  attributs testes a chaque niveau (de gauche a droite) :")
+    for rs, clf in arbres_gini.items():
+        print(f"    random_state={rs} : " + " | ".join(" ".join(n) for n in niveaux(clf)))
+    # les 16 tuples sont toutes les entrees possibles : memes predictions = meme fonction
+    predictions = [list(clf.predict(X)) for clf in arbres_gini.values()]
+    meme_fonction = all(p == predictions[0] for p in predictions)
+    print(f"  memes predictions des 3 arbres sur les 16 entrees possibles : {meme_fonction}")
 
     print("  en changeant la mesure d'impurete (entropy, random_state=0) :")
     clf = DecisionTreeClassifier(criterion="entropy", random_state=0).fit(X, y)
