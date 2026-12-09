@@ -68,9 +68,21 @@ def comparer_attributs(dataset, attributs, mesure) -> str
 #   afficher_split pour chaque attribut, puis le meilleur (plus petite impurete)
 ```
 
-## Exécution (prévue)
+## Installation
 
-Depuis le dossier `TD3/`, venv activé (`source ../venv-bigdata/bin/activate`, le même qu'au TD2) :
+Le même venv qu'au TD2, à côté du dossier `TD3/` :
+
+```
+python3 -m venv ../venv-bigdata
+source ../venv-bigdata/bin/activate
+pip3 install -r requirements.txt
+```
+
+`requirements.txt` : `matplotlib==3.11.2`, `scikit-learn==1.9.1` (testé avec Python 3.14).
+
+## Exécution
+
+Depuis le dossier `TD3/`, venv activé (chaque script tourne en quelques secondes) :
 
 | Commande | Contenu | Responsable |
 |---|---|---|
@@ -99,15 +111,20 @@ Pour l'exercice 4 (B) : les fonctions marchent déjà sur `EX4`, par exemple
 
 ### Personne B — NGUYEN Dinh Huy : exercices 4 à 6 et rendu
 
-- [ ] `ex5_mdl.py` : `cost_tree(tree, m, k)` avec l'encodage de l'énoncé (feuille = nom de classe, nœud interne = liste
-  de ses fils) ; encodage proposé pour l'arbre de droite ; `cost_data(errors, n)` ; discussion de 5b selon `n`
-- [ ] `ex6_sklearn.py` : générer la parité de 4 booléens (16 tuples), encoder pour `fit`, générer et sauvegarder plusieurs
-  arbres (`tree.plot_tree`), avec `criterion="gini"` / `"entropy"` et avec / sans `random_state`
-- [ ] `ex4.py` : 4a à 4c avec les fonctions de A (`gain(..., entropy)`, `gain(..., gini)`)
-- [ ] Compte rendu : `rapport/section4.tex`, `section5.tex`, `section6.tex`, et `rapport/rapport.tex` (modèle du TD2 :
-  installation, tableau des scripts, `\input{section1}`…)
-- [ ] `requirements.txt` (`matplotlib`, `scikit-learn`), archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip`
-  (sans `__pycache__/` ni l'énoncé, fins de ligne LF comme au TD2)
+- [x] `ex4.py` : 4a à 4c avec les fonctions de A → gain d'information : **A** (0.2813 contre 0.2564) ;
+  gain de Gini : **B** (0.1633 contre 0.1371) → les deux critères choisissent des attributs différents
+- [x] `ex5_mdl.py` : `cost_tree(tree, m, k)`, `cost_data(erreurs, n)` ; arbre de droite encodé
+  `[["C1", ["C1", "C2"]], ["C2", "C3"]]` → Cost(tree) = 14 (gauche) et 26 (droite) ; gauche meilleur si n ≤ 8,
+  égalité pour 9 ≤ n ≤ 16, droite meilleur si n ≥ 17
+- [x] `ex6_sklearn.py` : parité de 4 booléens (Class = 1 si le nombre de T est pair, **même convention que la Fig. 3**),
+  `fit` refuse T/F (`ValueError`) → encodage 1/0 ; arbres gini avec `random_state` 0, 1, 2 (racine B, D, A) et entropy
+  → toujours profondeur 4 et 16 feuilles ; figures `figures/ex6_*.png` (200 dpi)
+- [x] Compte rendu : `rapport/section4.tex`, `section5.tex`, `section6.tex`, et `rapport/rapport.tex` (modèle du TD2)
+- [x] `requirements.txt` (`matplotlib`, `scikit-learn`, testé dans un venv neuf)
+- [x] Archive `NGUYEN-Dinh-Huy_NGUYEN-Vinh-Tri.zip` (sans `__pycache__/` ni l'énoncé, fins de ligne LF comme au TD2)
+
+`figures/ex1_impurete.png` a été régénérée avec l'environnement de `requirements.txt` (matplotlib 3.11.2 au lieu de
+3.9.2) : même courbes, mais la figure est maintenant identique à celle que produit `python3 ex1.py`.
 
 ### Ensemble, à la fin
 

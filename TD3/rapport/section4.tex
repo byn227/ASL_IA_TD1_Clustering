@@ -1,0 +1,79 @@
+% Section 4 - a inclure dans rapport.tex avec \input{section4}
+% Packages utilises : booktabs, float (memes que le rapport du TD2)
+\section{Exercice 4 : gain d'information et gain de Gini}
+\label{sec:ex4}
+
+Le script \texttt{ex4.py} réutilise les fonctions des exercices~2 et~3, une fois avec \texttt{entropy} et une fois avec \texttt{gini}. Dans les deux cas, le gain d'un split est l'impureté du parent moins l'impureté pondérée des fils, comme à la section~\ref{sec:ex3} :
+\[
+\Delta = I(\textit{parent}) - \sum_{j} \frac{N(v_j)}{N} \, I(v_j),
+\]
+où $I$ est l'entropie (gain d'information) ou l'indice de Gini (gain de Gini). Le jeu de données contient 4 tuples \texttt{+} et 6 tuples \texttt{-}.
+
+\subsection*{(a) Entropie et gain d'information}
+
+L'entropie du jeu de données est $-0.4\log_2 0.4 - 0.6\log_2 0.6 = 0.9710$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l l r r r r}
+\toprule
+Attribut & \multicolumn{2}{c}{Classes (+, $-$)} & \multicolumn{2}{c}{Entropie} & Entropie & Gain \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & fils T & fils F & fils T & fils F & des fils & \\
+\midrule
+\texttt{A} & (4, 3) & (0, 3) & 0.9852 & 0.0000 & 0.6897 & \textbf{0.2813} \\
+\texttt{B} & (3, 1) & (1, 5) & 0.8113 & 0.6500 & 0.7145 & 0.2564 \\
+\bottomrule
+\end{tabular}
+\caption{Entropie et gain d'information de \texttt{A} et \texttt{B}.}
+\label{tab:ex4-entropie}
+\end{table}
+
+D'après le gain d'information, le meilleur split est \textbf{\texttt{A}} (0.2813 contre 0.2564).
+
+\subsection*{(b) Indice de Gini et gain de Gini}
+
+L'indice de Gini du jeu de données est $1 - 0.4^2 - 0.6^2 = 0.48$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l l r r r r}
+\toprule
+Attribut & \multicolumn{2}{c}{Classes (+, $-$)} & \multicolumn{2}{c}{Gini} & Gini & Gain \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & fils T & fils F & fils T & fils F & des fils & \\
+\midrule
+\texttt{A} & (4, 3) & (0, 3) & 0.4898 & 0.0000 & 0.3429 & 0.1371 \\
+\texttt{B} & (3, 1) & (1, 5) & 0.3750 & 0.2778 & 0.3167 & \textbf{0.1633} \\
+\bottomrule
+\end{tabular}
+\caption{Indice de Gini et gain de Gini de \texttt{A} et \texttt{B}.}
+\label{tab:ex4-gini}
+\end{table}
+
+D'après le gain de Gini, le meilleur split est \textbf{\texttt{B}} (0.1633 contre 0.1371).
+
+\subsection*{(c) Les deux gains peuvent-ils favoriser des attributs différents ?}
+
+Oui : ici, le gain d'information choisit \texttt{A} et le gain de Gini choisit \texttt{B}.
+
+Les deux attributs ne coupent pas les données de la même façon. \texttt{A} donne un fils pur \mbox{(\texttt{A} = F,} 3 tuples \texttt{-}) et un fils très mélangé \mbox{(4 \texttt{+}, 3 \texttt{-})}. \texttt{B} donne deux fils plutôt purs, \mbox{(3 \texttt{+}, 1 \texttt{-})} et \mbox{(1 \texttt{+}, 5 \texttt{-})}, mais aucun fils pur.
+
+La différence vient de la note que chaque mesure donne à un fils plutôt pur. Pour comparer les deux mesures, nous divisons chaque valeur par le maximum de la mesure (1 pour l'entropie, 0.5 pour Gini avec deux classes) :
+\begin{center}
+\small
+\begin{tabular}{l r r}
+\toprule
+Fils & Entropie / 1 & Gini / 0.5 \\
+\midrule
+\texttt{B} = T \mbox{(3 \texttt{+}, 1 \texttt{-})} & 81\,\% & 75\,\% \\
+\texttt{B} = F \mbox{(1 \texttt{+}, 5 \texttt{-})} & 65\,\% & 56\,\% \\
+\texttt{A} = T \mbox{(4 \texttt{+}, 3 \texttt{-})} & 98.5\,\% & 98.0\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le fils mélangé de \texttt{A} a presque la même note avec les deux mesures. Par contre, l'entropie pénalise plus que Gini les fils plutôt purs de \texttt{B}. L'entropie préfère donc \texttt{A}, et Gini préfère \texttt{B}. Ce n'est pas propre à ce jeu de données : pour deux classes, $\textit{Entropy}(p) \geq 2\,\textit{Gini}(p)$, avec égalité seulement pour un nœud pur ou mélangé à 50/50 (figure~\ref{fig:ex1}).
+
+Les deux mesures choisissent souvent le même attribut, comme à l'exercice~3, mais pas toujours quand les gains sont proches, comme ici (0.2813 contre 0.2564 pour le gain d'information).

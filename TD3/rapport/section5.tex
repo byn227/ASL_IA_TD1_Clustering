@@ -1,0 +1,62 @@
+% Section 5 - a inclure dans rapport.tex avec \input{section5}
+% Packages utilises : listings, booktabs, float (memes que le rapport du TD2)
+\section{Exercice 5 : principe MDL}
+\label{sec:ex5}
+
+Le script \texttt{ex5\_mdl.py} compare les deux arbres de la Fig.~2 de l'énoncé avec la longueur de description totale $\textit{Cost}(\textit{tree}) + \textit{Cost}(\textit{data}|\textit{tree})$. Le jeu de données a $m = 16$ attributs binaires et $k = 3$ classes.
+
+\subsection*{(a) Calcul de $\textit{Cost}(\textit{tree})$}
+
+Comme dans l'énoncé, une feuille est représentée par le nom de sa classe et un nœud interne par la liste de ses fils. L'arbre de droite a une racine avec deux fils : à gauche, une feuille C1 et un nœud dont les fils sont C1 et C2 ; à droite, un nœud dont les fils sont C2 et C3. Nous l'encodons donc ainsi :
+\begin{lstlisting}
+# Fig. 2 : arbre de gauche (7 erreurs) et arbre de droite (4 erreurs)
+ARBRE_GAUCHE = ["C1", ["C2", "C3"]]
+ARBRE_DROITE = [["C1", ["C1", "C2"]], ["C2", "C3"]]
+\end{lstlisting}
+La fonction \texttt{cost\_tree(tree, m, k)} est récursive : une feuille coûte $\lceil \log_2 k \rceil = 2$ bits, un nœud interne coûte $\lceil \log_2 m \rceil = 4$ bits plus le coût de ses fils. Le script compte aussi les nœuds de chaque arbre, ce qui permet de vérifier que l'encodage correspond bien à la figure.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r r r}
+\toprule
+Arbre & Nœuds internes & Feuilles & $\textit{Cost}(\textit{tree})$ & Erreurs \\
+\midrule
+Gauche & 2 & 3 & $2 \times 4 + 3 \times 2 = 14$ bits & 7 \\
+Droite & 4 & 5 & $4 \times 4 + 5 \times 2 = 26$ bits & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Coût d'encodage des deux arbres de la Fig.~2.}
+\label{tab:ex5-tree}
+\end{table}
+
+\subsection*{(b) Quel arbre est le meilleur ?}
+
+Une erreur coûte $\lceil \log_2 n \rceil$ bits, où $n$ est le nombre de tuples d'entraînement. Les longueurs de description totales sont donc :
+\[
+\textit{gauche} = 14 + 7\,\lceil \log_2 n \rceil, \qquad \textit{droite} = 26 + 4\,\lceil \log_2 n \rceil .
+\]
+L'arbre de gauche est meilleur si $3\,\lceil \log_2 n \rceil < 12$, c'est-à-dire $\lceil \log_2 n \rceil < 4$, soit $n \leq 8$. Comme l'arbre de gauche fait 7 erreurs, on a forcément $n \geq 7$. Le tableau~\ref{tab:ex5-total} donne les valeurs affichées par le script (tous les $n$ d'un même intervalle ont le même $\lceil \log_2 n \rceil$, donc le même coût).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{r r r r l}
+\toprule
+$n$ & $\lceil \log_2 n \rceil$ & Gauche & Droite & Meilleur \\
+\midrule
+7 à 8 & 3 & \textbf{35} & 38 & gauche \\
+9 à 16 & 4 & 42 & 42 & égalité \\
+17 à 32 & 5 & 49 & \textbf{46} & droite \\
+33 à 64 & 6 & 56 & \textbf{50} & droite \\
+65 à 128 & 7 & 63 & \textbf{54} & droite \\
+129 à 256 & 8 & 70 & \textbf{58} & droite \\
+257 à 512 & 9 & 77 & \textbf{62} & droite \\
+513 à 1024 & 10 & 84 & \textbf{66} & droite \\
+\bottomrule
+\end{tabular}
+\caption{Longueur de description totale (en bits) selon $n$.}
+\label{tab:ex5-total}
+\end{table}
+
+Le coût de l'arbre ne dépend pas de $n$, mais chaque erreur coûte plus cher quand $n$ augmente. L'arbre de droite coûte 12 bits de plus à encoder, mais fait 3 erreurs de moins. Avec très peu de tuples ($n \leq 8$), une erreur ne coûte que 3 bits et l'arbre simple de gauche gagne. Pour $9 \leq n \leq 16$, les 3 erreurs évitées valent exactement 12 bits, d'où l'égalité. À partir de $n = 17$, une erreur coûte au moins 5 bits et les 3 erreurs évitées valent plus que les 12 bits de structure : l'arbre de droite est meilleur, et l'écart grandit avec $n$. Avec 16 attributs, un jeu d'entraînement de 16 tuples ou moins serait très petit : en pratique, c'est donc l'arbre de droite qu'il faut choisir.

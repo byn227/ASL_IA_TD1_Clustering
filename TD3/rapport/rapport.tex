@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\captionsetup[subfigure]{justification=centering}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Les figures sont celles generees par nos scripts
+\graphicspath{{../figures/}{figures/}}
+
+% Autorise un retour a la ligne apres les _ des noms de fichiers
+\let\underscoreorig\_
+\renewcommand{\_}{\underscoreorig\allowbreak}
+\emergencystretch=1em
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  breaklines=true,
+}
+
+\title{TD Classification - Compte rendu}
+\author{NGUYEN Dinh Huy \and NGUYEN Vinh Tri}
+\date{Data Mining - INSA Centre Val de Loire - Décembre 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ======================================================================
+\section*{Organisation du rendu et utilisation du code}
+\addcontentsline{toc}{section}{Organisation du rendu et utilisation du code}
+
+\paragraph{Installation.} Comme demandé par l'énoncé, le code n'utilise que la bibliothèque standard de Python, sauf Matplotlib (figures des exercices~1c et~6) et Scikit-Learn (exercice~6). Nous les avons installées dans un environnement virtuel, à côté du dossier du rendu, comme au TD précédent :
+\begin{lstlisting}
+python3 -m venv ../venv-bigdata
+source ../venv-bigdata/bin/activate
+pip3 install -r requirements.txt
+\end{lstlisting}
+Nous avons utilisé Python 3.14, Matplotlib 3.11 et Scikit-Learn 1.9.
+
+\paragraph{Exécution.} Une fois le venv activé, chaque script se lance depuis le dossier du rendu avec \texttt{python3 <script>} et affiche les résultats cités dans ce compte rendu (chaque script tourne en quelques secondes au plus) :
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  Script & Contenu \\
+  \midrule
+  \texttt{ex1.py} & Exercice 1 : tests p159 et Fig.~4.13 (\texttt{figures/ex1\_impurete.png}) \\
+  \texttt{ex2.py} & Exercice 2 : \texttt{impurity\_split} et indice de Gini des attributs \\
+  \texttt{ex3.py} & Exercice 3 : entropie, gain d'information, attribut continu \texttt{a3} \\
+  \texttt{ex4.py} & Exercice 4 : gain d'information et gain de Gini de \texttt{A} et \texttt{B} \\
+  \texttt{ex5\_mdl.py} & Exercice 5 : \texttt{Cost(tree)} et comparaison MDL selon $n$ \\
+  \texttt{ex6\_sklearn.py} & Exercice 6 : fonction parité et Scikit-Learn (\texttt{figures/ex6\_*.png}) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Les mesures d'impureté sont dans \texttt{impurity.py}, les fonctions de split dans \texttt{splits.py} et les jeux de données de l'énoncé dans \texttt{datasets.py} : \texttt{ex1.py} utilise \texttt{impurity.py}, et les scripts des exercices~2 à~4 utilisent les trois fichiers. L'archive contient aussi \texttt{requirements.txt}, les figures dans \texttt{figures/} et le source LaTeX de ce compte rendu : \texttt{rapport.tex} et les fichiers \texttt{section1.tex} à \texttt{section6.tex} qu'il inclut. Tous les résultats sont les mêmes à chaque exécution, sauf la dernière ligne de \texttt{ex6\_sklearn.py}, qui génère volontairement des arbres sans fixer \texttt{random\_state} (section~\ref{sec:ex6}).
+
+% ======================================================================
+\input{section1}
+
+% ======================================================================
+\input{section2}
+
+% ======================================================================
+\input{section3}
+
+% ======================================================================
+\input{section4}
+
+% ======================================================================
+\input{section5}
+
+% ======================================================================
+\input{section6}
+
+\end{document}

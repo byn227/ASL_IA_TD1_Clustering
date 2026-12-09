@@ -1,0 +1,87 @@
+% Section 6 - a inclure dans rapport.tex avec \input{section6}
+% Packages utilises : graphicx, subcaption, booktabs, float (memes que le rapport du TD2)
+\section{Exercice 6 : fonction parité et Scikit-Learn}
+\label{sec:ex6}
+
+Le script \texttt{ex6\_sklearn.py} utilise \texttt{DecisionTreeClassifier} de Scikit-Learn, comme l'autorise l'énoncé pour cet exercice.
+
+\subsection*{(a) Jeu de données}
+
+La fonction \texttt{parite()} génère les $2^4 = 16$ combinaisons de valeurs T/F de A, B, C et D, au même format que les jeux de données des exercices précédents. Nous avons pris la même convention que la Fig.~3 de l'énoncé : \texttt{Class} vaut 1 quand le nombre de T est pair, 0 sinon (par exemple, F, F, F, F est de classe 1). Il y a 8 tuples de chaque classe.
+\begin{center}
+\small
+\begin{tabular}{c c c c c @{\hspace{1.5cm}} c c c c c}
+\toprule
+A & B & C & D & Class & A & B & C & D & Class \\
+\midrule
+F & F & F & F & 1 & T & F & F & F & 0 \\
+F & F & F & T & 0 & T & F & F & T & 1 \\
+F & F & T & F & 0 & T & F & T & F & 1 \\
+F & F & T & T & 1 & T & F & T & T & 0 \\
+F & T & F & F & 0 & T & T & F & F & 1 \\
+F & T & F & T & 1 & T & T & F & T & 0 \\
+F & T & T & F & 1 & T & T & T & F & 0 \\
+F & T & T & T & 0 & T & T & T & T & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{(b) Format accepté par \texttt{fit}}
+
+Si on donne directement les valeurs T/F à \texttt{fit}, Scikit-Learn s'arrête avec l'erreur :
+\begin{lstlisting}
+ValueError: could not convert string to float: 'F'
+\end{lstlisting}
+Les attributs doivent être des nombres : la fonction \texttt{encoder} remplace T par 1 et F par 0 (la classe peut rester 0/1). C'est la limitation sur le type de données : \texttt{DecisionTreeClassifier} ne connaît pas les attributs nominaux. Chaque test est de la forme \og attribut $\leq$ seuil \fg{} (ici $\leq 0.5$, voir les figures), donc toujours un split binaire sur une valeur numérique. Pour un attribut nominal à plus de deux valeurs, comme \texttt{Car Type} à l'exercice~2, il faudrait d'abord le transformer en nombres, et on ne pourrait plus faire de multiway split.
+
+\subsection*{(c) Générations successives}
+
+Le tableau~\ref{tab:ex6} résume les arbres générés par le script, et les figures~\ref{fig:ex6-rs0} à~\ref{fig:ex6-rs2} montrent les trois arbres obtenus avec Gini.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l l c c c c}
+\toprule
+Mesure & \texttt{random\_state} & Racine & Profondeur & Feuilles & Précision \\
+\midrule
+Gini & 0 & B & 4 & 16 & 1.00 \\
+Gini & 1 & D & 4 & 16 & 1.00 \\
+Gini & 2 & A & 4 & 16 & 1.00 \\
+Entropie & 0 & B & 4 & 16 & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption{Arbres générés sur la fonction parité (précision mesurée sur les 16 tuples).}
+\label{tab:ex6}
+\end{table}
+
+\paragraph{Ce qui ne change pas.} Tous les arbres sont complets : profondeur 4, 16 feuilles, une feuille par tuple. C'est dû à la fonction parité. Quel que soit l'attribut choisi à la racine, chaque fils contient autant de tuples de chaque classe (\texttt{value = [4, 4]} sur les figures), donc le gain est nul. C'est encore vrai aux niveaux suivants : tant que les quatre attributs n'ont pas été testés, chaque nœud reste mélangé à 50/50 (\texttt{gini = 0.5} dans tous les nœuds internes des figures). L'arbre doit donc tester les quatre attributs sur chaque chemin. Il apprend la table par cœur (précision 1.00), mais il n'a rien résumé : c'est le pire cas pour un algorithme glouton qui choisit l'attribut de plus grand gain.
+
+\paragraph{Sans changer de paramètre.} Comme tous les attributs ont le même gain, Scikit-Learn doit départager des ex-aequo. D'après la documentation du paramètre \texttt{random\_state}, il parcourt les attributs dans un ordre aléatoire, tiré à chaque nœud : en cas d'égalité, c'est cet ordre qui décide. Pour pouvoir sauvegarder les figures, nous avons fixé \texttt{random\_state} à 0, 1 et 2 : la racine change (B, D puis A) et l'ordre des tests change aussi d'un nœud à l'autre. Avec \texttt{random\_state = 0}, les deux nœuds du niveau 1 testent A et D, alors qu'avec \texttt{random\_state = 1}, chaque niveau teste un seul attribut (D, puis A, puis B, puis C). La Fig.~3 de l'énoncé est encore un autre cas : C à la racine, A au niveau 1, puis D ou B selon la branche. Le script génère aussi 10 arbres sans fixer \texttt{random\_state} et affiche leur racine : elle change d'un arbre à l'autre, et d'une exécution du script à l'autre. La forme de l'arbre, elle, ne change jamais.
+
+\paragraph{En changeant la mesure d'impureté.} Avec \texttt{criterion="entropy"} et \texttt{random\_state = 0}, le script trouve exactement les mêmes attributs à chaque nœud qu'avec Gini. Seules les valeurs affichées changent : \texttt{entropy = 1.0} au lieu de \texttt{gini = 0.5} dans les nœuds internes. C'est logique : quelle que soit la mesure, tous les splits ont le même gain (nul), donc le choix ne dépend que de l'ordre aléatoire des attributs, qui est le même pour un même \texttt{random\_state}. Nous n'avons donc pas mis cette figure dans le compte rendu (elle est dans \texttt{figures/ex6\_entropy\_rs0.png}).
+
+\begin{figure}[p]
+  \centering
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{ex6_gini_rs0.png}
+    \caption{\texttt{random\_state = 0} : racine B.}
+    \label{fig:ex6-rs0}
+  \end{subfigure}
+
+  \vspace{0.6cm}
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{ex6_gini_rs1.png}
+    \caption{\texttt{random\_state = 1} : racine D.}
+    \label{fig:ex6-rs1}
+  \end{subfigure}
+
+  \vspace{0.6cm}
+  \begin{subfigure}{\linewidth}
+    \includegraphics[width=\linewidth]{ex6_gini_rs2.png}
+    \caption{\texttt{random\_state = 2} : racine A.}
+    \label{fig:ex6-rs2}
+  \end{subfigure}
+  \caption{Arbres générés par \texttt{DecisionTreeClassifier} (Gini) sur la fonction parité.}
+  \label{fig:ex6}
+\end{figure}
