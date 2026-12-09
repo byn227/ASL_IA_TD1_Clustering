@@ -82,8 +82,7 @@ def binary_groupings(values):
 def continuous_splits(dataset, attribute, impurity_function):
     # splits "attribut <= seuil", seuil = milieu de 2 valeurs consecutives
     # renvoie [(seuil, impurete des fils, gain), ...]
-    #
-    # On trie les tuples une seule fois (n log n), puis on les fait passer un
+    # On trie les tuples une seule fois, puis on les fait passer un
     # par un du fils droit au fils gauche en mettant a jour les effectifs :
     # chaque seuil coute O(nb de classes) au lieu de recompter les n tuples.
     i = dataset[0].index(attribute)
@@ -97,7 +96,7 @@ def continuous_splits(dataset, attribute, impurity_function):
         gauche[c] = gauche.get(c, 0) + 1
         droite[c] -= 1
         a, b = tuples[k][i], tuples[k + 1][i]
-        if a == b:  # meme valeur : pas de seuil entre les deux
+        if a == b: 
             continue
         imp = impurity_split({"<=": gauche, ">": droite}, impurity_function)
         res.append(((a + b) / 2, imp, parent - imp))

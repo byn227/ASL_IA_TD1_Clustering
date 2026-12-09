@@ -95,14 +95,6 @@ Les mesures d'impureté sont dans \texttt{impurity.py}, les fonctions de split d
 
 Nous avons écrit les mesures d'impureté et les fonctions de split en Python standard, et les avons réutilisées pour les exercices~2 à~4. Les résultats montrent que le choix du critère compte : un attribut comme \texttt{Customer ID} a une impureté nulle mais n'est pas utile, et l'entropie et Gini ne choisissent pas toujours le même attribut. Avec MDL, le meilleur arbre dépend de $n$. Enfin, la fonction parité est un cas difficile pour un arbre de décision : il faut tester les quatre attributs.
 
-\paragraph{Difficultés rencontrées.} Comme le demande l'énoncé, nous avons gardé une implémentation simple, ce qui nous a fait rencontrer des difficultés que les bibliothèques cachent :
-\begin{itemize}
-  \item \textbf{Cas limites des formules.} \texttt{log(0)} lève une erreur : il faut appliquer la convention $0 \log_2 0 = 0$ pour l'entropie d'un nœud pur (section~\ref{sec:ex1}).
-  \item \textbf{Nombre de binary splits.} Un attribut nominal à $k$ valeurs a $2^{k-1} - 1$ binary splits possibles. Nous les générons par programme, mais ce nombre explose quand $k$ grandit (section~\ref{sec:ex2}).
-  \item \textbf{Attributs numériques.} Tester chaque seuil en recomptant tous les tuples coûte $O(n k)$. Trier les tuples une fois, puis mettre à jour les effectifs des deux fils, ramène le coût à $O(n \log n)$ (section~\ref{sec:ex3}).
-  \item \textbf{Attributs à beaucoup de valeurs.} Une mesure d'impureté seule choisit \texttt{Customer ID}. Il faut une correction comme le gain ratio (section~\ref{sec:ex2}).
-  \item \textbf{Ex-aequo et reproductibilité.} Quand plusieurs splits ont le même gain, le choix dépend d'un ordre aléatoire : sur la parité, Scikit-Learn peut donner un arbre différent d'une exécution à l'autre si \texttt{random\_state} n'est pas fixé (section~\ref{sec:ex6}).
-  \item \textbf{Type des données.} Scikit-Learn n'accepte que des nombres : il faut encoder les attributs nominaux, et on perd les multiway splits (section~\ref{sec:ex6}).
-\end{itemize}
+\paragraph{Difficultés rencontrées.} Comme le demande l'énoncé, nous avons gardé une implémentation simple, ce qui nous a fait voir des difficultés que les bibliothèques cachent : la convention $0 \log_2 0 = 0$ pour l'entropie (section~\ref{sec:ex1}), le nombre de binary splits qui croît en $2^{k-1} - 1$ et \texttt{Customer ID} choisi par les mesures d'impureté, corrigé par le gain ratio (section~\ref{sec:ex2}), et le coût des seuils d'un attribut numérique, que le tri ramène à $O(n \log n)$ (section~\ref{sec:ex3}). Avec Scikit-Learn, il faut encoder les attributs nominaux en nombres, et le choix entre des splits ex-aequo dépend de \texttt{random\_state} (section~\ref{sec:ex6}).
 
 \end{document}
