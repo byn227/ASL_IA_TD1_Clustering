@@ -36,12 +36,12 @@ def split_counts(dataset, attribute, groups=None):
     i = dataset[0].index(attribute)
     if groups is None:
         return compter(dataset, lambda t: t[i])
-
-    def groupe(t):
-        for g in groups:
-            if t[i] in g:
-                return ",".join(g)
-    return compter(dataset, groupe)
+    # valeur -> nom de son groupe, pour trouver le fils de chaque tuple en O(1)
+    groupe = {}
+    for g in groups:
+        for v in g:
+            groupe[v] = ",".join(g)
+    return compter(dataset, lambda t: groupe[t[i]])
 
 
 def attribute_impurity(dataset, attribute, impurity_function, groups=None):

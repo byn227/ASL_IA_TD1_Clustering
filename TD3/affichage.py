@@ -1,6 +1,6 @@
 # Fonctions d'affichage utilisees par les scripts ex*.py
-from impurity import NOMS
-from splits import attribute_impurity, split_counts
+from impurity import NOMS, impurity_split
+from splits import split_counts
 
 
 def titre(texte):
@@ -18,7 +18,7 @@ def afficher_split(dataset, attribut, mesure, groups=None):
     cnt = split_counts(dataset, attribut, groups)
     for fils in sorted(cnt):
         print(f"    {fils:<22} {cnt[fils]}")
-    v = attribute_impurity(dataset, attribut, mesure, groups)
+    v = impurity_split(cnt, mesure)  # on reutilise cnt au lieu de recompter
     print(f"    -> {NOMS[mesure]} = {v:.4f}")
     return v
 
