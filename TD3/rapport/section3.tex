@@ -57,15 +57,13 @@ Seuil $s$ & Fils $\leq s$ (+, $-$) & Fils $> s$ (+, $-$) & Entropie des fils & G
 Le meilleur split de \texttt{a3} est $a_3 \leq 2.0$, avec un gain de 0.1427 : il isole le seul tuple de valeur 1.0, qui est \texttt{+}.
 
 \paragraph{Complexité.}
-On note $n$ le nombre de tuples, $k$ le nombre de valeurs distinctes de l'attribut et $c$ le nombre de classes. Pour un attribut catégoriel, \texttt{split\_counts} parcourt les tuples une seule fois en remplissant un dictionnaire, puis \texttt{impurity\_split} parcourt les effectifs des fils : un split coûte $O(n + k c)$. En revanche, le nombre de binary splits possibles, $2^{k-1} - 1$, croît exponentiellement avec $k$ ; c'est sans conséquence ici, car \texttt{Car Type} n'a que 3 valeurs.
-
-Pour un attribut numérique, la méthode naïve recompte les $n$ tuples pour chacun des $k - 1$ seuils, soit $O(n k)$, donc $O(n^2)$ quand toutes les valeurs sont distinctes. \texttt{continuous\_splits} procède comme le livre le propose pour l'attribut \textit{Annual Income} :
+Avec les notations de la section~\ref{sec:ex2} ($n$ tuples, $k$ valeurs distinctes, $c$ classes), pour un attribut numérique, la méthode naïve recompte les $n$ tuples pour chacun des $k - 1$ seuils, soit $O(n k)$, donc $O(n^2)$ quand toutes les valeurs sont distinctes. \texttt{continuous\_splits} procède en trois étapes :
 \begin{enumerate}
   \item elle trie les tuples selon la valeur de l'attribut, en $O(n \log n)$ ;
   \item elle parcourt les tuples dans l'ordre en tenant à jour les effectifs des classes des deux fils : le fils $\leq s$ part vide, le fils $> s$ contient d'abord tous les tuples, et chaque tuple passe de l'un à l'autre en $O(1)$ ;
   \item entre deux valeurs distinctes consécutives, elle calcule l'impureté du split à partir de ces effectifs, en $O(c)$ ; les tuples de même valeur ne donnent pas de seuil.
 \end{enumerate}
-Le parcours coûte $O(n c)$ et la complexité totale est $O(n \log n + n c)$, soit $O(n \log n)$ pour un nombre de classes fixé. Les deux méthodes donnent les mêmes splits (tableau~\ref{tab:ex3-a3}).
+Le parcours coûte $O(n c)$ et la complexité totale est $O(n \log n + n c)$, soit $O(n \log n)$ pour un nombre de classes fixé. Pour le vérifier, \texttt{ex3.py} contient aussi la version naïve (\texttt{continuous\_splits\_naif}) et affiche que les deux versions donnent les mêmes seuils et les mêmes impuretés, celles du tableau~\ref{tab:ex3-a3}.
 
 \subsection*{(d) Meilleur split d'après le gain d'information}
 

@@ -22,9 +22,12 @@ Comme le demande l'énoncé, un jeu de données est un tuple (noms des attributs
   \item \texttt{class\_counts} et \texttt{dataset\_impurity} : effectifs des classes et impureté du jeu de données entier ;
   \item \texttt{split\_counts(dataset, attribute, groups=None)} : répartition des classes dans chaque fils, au format de \texttt{impurity\_split}. Sans \texttt{groups}, c'est un \emph{multiway split} (un fils par valeur) ; avec \texttt{groups=[["Family"], ["Luxury", "Sports"]]}, un fils par groupe de valeurs, par exemple un \emph{binary split} ;
   \item \texttt{attribute\_impurity} et \texttt{gain} : impureté pondérée des fils, et impureté du parent moins celle des fils ;
-  \item \texttt{binary\_groupings(values)} : toutes les répartitions des valeurs d'un attribut en deux groupes non vides, soit $2^{n-1} - 1$ pour $n$ valeurs ;
+  \item \texttt{binary\_groupings(values)} : toutes les répartitions des valeurs d'un attribut en deux groupes non vides, soit $2^{k-1} - 1$ pour $k$ valeurs ;
   \item \texttt{continuous\_splits} : tous les splits d'un attribut numérique (exercice~3).
 \end{itemize}
+
+\paragraph{Complexité.}
+On note $n$ le nombre de tuples, $k$ le nombre de valeurs distinctes de l'attribut et $c$ le nombre de classes. Pour un attribut catégoriel, \texttt{split\_counts} parcourt les tuples une seule fois en remplissant un dictionnaire, puis \texttt{impurity\_split} parcourt les effectifs des fils : un split coûte $O(n + k c)$. Pour un binary split, il faut trouver le groupe de la valeur de chaque tuple. Si on le cherchait dans la liste des groupes, chaque tuple coûterait $O(k)$, soit $O(n k)$ en tout. \texttt{split\_counts} construit donc d'abord un dictionnaire \og valeur $\to$ groupe \fg{}, en $O(k)$ ; ensuite chaque tuple trouve son fils en $O(1)$ et le split reste en $O(n + k c)$. En revanche, le nombre de binary splits possibles, $2^{k-1} - 1$, croît exponentiellement avec $k$ ; c'est sans conséquence ici, car \texttt{Car Type} n'a que 3 valeurs. Pour les attributs numériques, on peut faire mieux que la méthode naïve : c'est l'objet de l'exercice~3 (section~\ref{sec:ex3}).
 
 \subsection*{(b) à (f) Indice de Gini du jeu de données et des attributs}
 

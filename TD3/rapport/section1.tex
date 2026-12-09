@@ -11,7 +11,7 @@ Les fonctions sont dans \texttt{impurity.py} et n'utilisent que \texttt{from mat
 \textit{Gini} = 1 - \sum_{i} p_i^2, \qquad
 \textit{Classification error} = 1 - \max_i p_i .
 \]
-Pour l'entropie, on utilise \texttt{log(p, 2)} et on ignore les probabilités nulles : c'est la convention $0 \log_2 0 = 0$ du livre, sans laquelle \texttt{log(0)} lèverait une erreur. Le même fichier contient \texttt{probabilities}, qui passe des effectifs d'un nœud (\texttt{\{"C0": 4, "C1": 3\}}) à ses probabilités, et \texttt{impurity\_split}, utilisée à partir de l'exercice~2.
+Pour l'entropie, on utilise \texttt{log(p, 2)} et on ignore les probabilités nulles : c'est la convention $0 \log_2 0 = 0$ du livre, sans laquelle \texttt{log(0)} lèverait une erreur. Le même fichier contient \texttt{probabilities}, qui passe des effectifs d'un nœud (\texttt{\{"C0": 4, "C1": 3\}}) à ses probabilités, \texttt{node\_impurity}, qui calcule directement l'impureté d'un nœud à partir de ses effectifs, et \texttt{impurity\_split}, utilisée à partir de l'exercice~2.
 
 \subsection*{(b) Exemples de la p159}
 

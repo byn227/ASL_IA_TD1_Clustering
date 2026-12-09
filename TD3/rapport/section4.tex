@@ -61,15 +61,15 @@ Oui : ici, le gain d'information choisit \texttt{A} et le gain de Gini choisit \
 
 Les deux attributs ne coupent pas les données de la même façon. \texttt{A} donne un fils pur \mbox{(\texttt{A} = F,} 3 tuples \texttt{-}) et un fils très mélangé \mbox{(4 \texttt{+}, 3 \texttt{-})}. \texttt{B} donne deux fils plutôt purs, \mbox{(3 \texttt{+}, 1 \texttt{-})} et \mbox{(1 \texttt{+}, 5 \texttt{-})}, mais aucun fils pur.
 
-La différence vient de la note que chaque mesure donne à un fils plutôt pur. Pour comparer les deux mesures, nous divisons chaque valeur par le maximum de la mesure (1 pour l'entropie, 0.5 pour Gini avec deux classes) :
+La différence vient de la note que chaque mesure donne à un fils plutôt pur. Pour comparer les deux mesures, nous divisons chaque valeur par le maximum de la mesure (1 pour l'entropie, 0.5 pour Gini avec deux classes), comme le fait \texttt{ex4.py} :
 \begin{center}
 \small
 \begin{tabular}{l r r}
 \toprule
 Fils & Entropie / 1 & Gini / 0.5 \\
 \midrule
-\texttt{B} = T \mbox{(3 \texttt{+}, 1 \texttt{-})} & 81\,\% & 75\,\% \\
-\texttt{B} = F \mbox{(1 \texttt{+}, 5 \texttt{-})} & 65\,\% & 56\,\% \\
+\texttt{B} = T \mbox{(3 \texttt{+}, 1 \texttt{-})} & 81.1\,\% & 75.0\,\% \\
+\texttt{B} = F \mbox{(1 \texttt{+}, 5 \texttt{-})} & 65.0\,\% & 55.6\,\% \\
 \texttt{A} = T \mbox{(4 \texttt{+}, 3 \texttt{-})} & 98.5\,\% & 98.0\,\% \\
 \bottomrule
 \end{tabular}

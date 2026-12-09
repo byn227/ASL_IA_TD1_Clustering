@@ -112,6 +112,11 @@ if __name__ == "__main__":
           f"entropy {clf.tree_.impurity[0]}")
     sauver(clf, "ex6_entropy_rs0.png")
 
+    print("  en limitant la profondeur (max_depth, gini, random_state=0) :")
+    for d in (1, 2, 3, 4):
+        clf = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X, y)
+        print(f"    max_depth={d} : {decrire(clf, X, y)}")
+
     print("  10 generations sans random_state (rien n'est fixe) -> attribut de la racine :")
     racines = [ATTRIBUTS[DecisionTreeClassifier().fit(X, y).tree_.feature[0]] for _ in range(10)]
     print(f"    {racines}")

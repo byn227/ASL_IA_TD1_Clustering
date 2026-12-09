@@ -8,7 +8,8 @@ from splits import class_counts, dataset_impurity, gain, split_counts
 
 def comparer_gains(mesure):
     # impurete du parent, de chaque fils et gain de A et B ; le meilleur a le plus grand gain
-    print(f"  classes {class_counts(EX4)} -> {NOMS[mesure]} = {dataset_impurity(EX4, mesure):.4f}")
+    classes = class_counts(EX4)
+    print(f"  classes {classes} -> {NOMS[mesure]} = {dataset_impurity(EX4, mesure):.4f}")
     gains = {}
     for a in ["A", "B"]:
         print(f"  {a} :")
@@ -16,6 +17,12 @@ def comparer_gains(mesure):
         cnt = split_counts(EX4, a)
         detail = ", ".join(f"{a}={v} : {node_impurity(cnt[v], mesure):.4f}" for v in sorted(cnt))
         print(f"    -> {NOMS[mesure]} de chaque fils : {detail}")
+        # 4c : valeur divisee par le maximum de la mesure (noeud a 50/50), pour
+        # comparer entropie (max 1) et Gini (max 0.5) sur la meme echelle
+        maxi = mesure([1 / len(classes)] * len(classes))
+        detail = ", ".join(f"{a}={v} : {100 * node_impurity(cnt[v], mesure) / maxi:.1f} %"
+                           for v in sorted(cnt))
+        print(f"    -> en % du maximum ({maxi:g}) : {detail}")
         gains[a] = gain(EX4, a, mesure)
         print(f"    -> gain = {gains[a]:.4f}")
     print("  gains :")

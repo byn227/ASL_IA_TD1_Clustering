@@ -88,4 +88,10 @@ Les mesures d'impureté sont dans \texttt{impurity.py}, les fonctions de split d
 % ======================================================================
 \input{section6}
 
+% ======================================================================
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Nous avons écrit les mesures d'impureté et les fonctions de split en Python standard, et les avons réutilisées pour les exercices~2 à~4. Les résultats montrent que le choix du critère compte : un attribut comme \texttt{Customer ID} a une impureté nulle mais n'est pas utile, et l'entropie et Gini ne choisissent pas toujours le même attribut. Avec MDL, le meilleur arbre dépend de $n$. Enfin, la fonction parité est un cas difficile pour un arbre de décision : il faut tester les quatre attributs.
+
 \end{document}
